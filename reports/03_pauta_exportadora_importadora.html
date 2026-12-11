@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>03 · Pauta Exportadora e Importadora (Capítulos NCM) · Comex Brasil Lakehouse</title>
+  <style>
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --primary: #0f4c81;
+  --export: #0d9488;
+  --import: #dc2626;
+  --surplus: #16a34a;
+  --accent: #f59e0b;
+  --purple: #6366f1;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+header.hero {
+  background: linear-gradient(135deg, #0b2545 0%, #0f4c81 60%, #136f63 100%);
+  color: #fff;
+  padding: 28px 24px 22px;
+}
+.container { max-width: 1220px; margin: 0 auto; padding: 0 20px; }
+.eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; font-weight: 600; }
+header.hero h1 { margin: 6px 0 8px; font-size: 28px; line-height: 1.2; }
+header.hero p.subtitle { margin: 0; opacity: 0.92; max-width: 860px; font-size: 15px; }
+nav.topnav {
+  background: #0b2545;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+nav.topnav .container { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px; }
+nav.topnav a {
+  color: #dbeafe;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  transition: background 0.15s;
+}
+nav.topnav a:hover { background: rgba(255,255,255,0.14); }
+nav.topnav a.active { background: #14b8a6; color: #06282a; }
+main { padding: 26px 0 48px; }
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.kpi .label { font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
+.kpi .value { font-size: 24px; font-weight: 800; margin-top: 6px; color: var(--ink); }
+.kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.kpi.export { border-top: 4px solid var(--export); }
+.kpi.import { border-top: 4px solid var(--import); }
+.kpi.surplus { border-top: 4px solid var(--surplus); }
+.kpi.primary { border-top: 4px solid var(--primary); }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.card h2 { margin: 0 0 6px; font-size: 18px; color: var(--primary); }
+.card p.desc { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; }
+.chart-wrap { width: 100%; overflow-x: auto; position: relative; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 10px 0 6px; font-size: 13px; color: var(--muted); }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+th { background: #f8fafc; font-weight: 700; color: var(--primary); position: sticky; top: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:hover td { background: #f8fafc; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.badge.ok { background: #dcfce7; color: #166534; }
+.badge.warn { background: #fef3c7; color: #92400e; }
+.badge.neg { background: #fee2e2; color: #991b1b; }
+.badge.info { background: #e0f2fe; color: #075985; }
+.insight {
+  background: #eff6ff;
+  border-left: 4px solid var(--primary);
+  padding: 14px 16px;
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  margin-top: 12px;
+}
+.search-box {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  width: 100%;
+  max-width: 340px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.tooltip {
+  position: fixed;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.94);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  opacity: 0;
+  transition: opacity 0.1s;
+  z-index: 99;
+  max-width: 320px;
+}
+footer {
+  border-top: 1px solid var(--border);
+  padding: 20px 0 36px;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+}
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 18px;
+}
+.portal-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.portal-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  border-color: var(--primary);
+}
+.portal-card h3 { margin: 8px 0 6px; color: var(--primary); font-size: 17px; }
+.portal-card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">Projeto1 · Trilha Pleno · Aceleração EmpregaDados · Autor: Gilberto Carvalho</div>
+      <h1>03 · Pauta Exportadora e Importadora (Capítulos NCM)</h1>
+      <p class="subtitle">Quais cadeias produtivas dominam a pauta exportadora e importadora do Brasil e onde estão os maiores saldos setoriais?</p>
+    </div>
+  </header>
+  <nav class="topnav">
+    <div class="container"><a href="index.html" class="">Portal</a>
+<a href="01_balanca_comercial_mensal.html" class="">01 · Balança Mensal</a>
+<a href="02_ranking_estados_uf.html" class="">02 · Estados (UF)</a>
+<a href="03_pauta_exportadora_importadora.html" class="active">03 · Pauta NCM</a>
+<a href="04_valor_agregado_setorial.html" class="">04 · Valor Agregado</a>
+<a href="05_sazonalidade_macroregioes.html" class="">05 · Macrorregiões</a>
+<a href="06_qualidade_governanca_reconciliacao.html" class="">06 · Governança &amp; DQ</a></div>
+  </nav>
+  <main class="container">
+    
+    <div class="kpi-grid">
+      <div class="kpi export"><div class="label">1º Capítulo Exportado</div><div class="value">Cap. 27 · US$ 55,96 bi</div><div class="sub">Combustíveis minerais, óleos minerais e produtos da …</div></div>
+      <div class="kpi import"><div class="label">1º Capítulo Importado</div><div class="value">Cap. 84 · US$ 47,03 bi</div><div class="sub">Reatores nucleares, caldeiras, máquinas, aparelhos e…</div></div>
+      <div class="kpi primary"><div class="label">Top 5 Capítulos (Exportação)</div><div class="value">52,0%</div><div class="sub">Forte concentração em energia, agro e mineração</div></div>
+      <div class="kpi surplus"><div class="label">Top 5 Capítulos (Importação)</div><div class="value">52,2%</div><div class="sub">Máquinas, eletrônicos, combustíveis e químicos</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>Top 12 Capítulos NCM Exportados</h2>
+        <p class="desc">Origem: <code>gold.pauta_por_capitulo_ncm</code>.</p>
+        <div class="chart-wrap"><svg viewBox="0 0 560 388" width="100%"><text x="177" y="30" text-anchor="end" font-size="12" fill="#1e293b">Cap. 27 · Combustíveis min…</text><rect x="185" y="17" width="277.0" height="18" rx="4" fill="#0d9488" data-tip="Cap. 27 · Combustíveis minerais, óleos minerais e produtos da sua destilação; matérias betuminosas; ceras minerais | Exportação: US$ 55.955.256.129 (16,1%)" /><text x="468.0" y="30" font-size="11.5" font-weight="700" fill="#334155">US$ 55,96 bi</text><text x="177" y="60" text-anchor="end" font-size="12" fill="#1e293b">Cap. 12 · Sementes e fruto…</text><rect x="185" y="47" width="221.1" height="18" rx="4" fill="#0d9488" data-tip="Cap. 12 · Sementes e frutos oleaginosos; grãos, sementes e frutos diversos; plantas industriais ou medicinais; palhas e forragens | Exportação: US$ 44.672.157.480 (12,8%)" /><text x="412.1" y="60" font-size="11.5" font-weight="700" fill="#334155">US$ 44,67 bi</text><text x="177" y="90" text-anchor="end" font-size="12" fill="#1e293b">Cap. 26 · Minerios, escóri…</text><rect x="185" y="77" width="172.7" height="18" rx="4" fill="#0d9488" data-tip="Cap. 26 · Minerios, escórias e cinzas | Exportação: US$ 34.887.885.050 (10,0%)" /><text x="363.7" y="90" font-size="11.5" font-weight="700" fill="#334155">US$ 34,89 bi</text><text x="177" y="120" text-anchor="end" font-size="12" fill="#1e293b">Cap. 02 · Carnes e miudeza…</text><rect x="185" y="107" width="148.4" height="18" rx="4" fill="#0d9488" data-tip="Cap. 02 · Carnes e miudezas, comestíveis | Exportação: US$ 29.979.122.102 (8,6%)" /><text x="339.4" y="120" font-size="11.5" font-weight="700" fill="#334155">US$ 29,98 bi</text><text x="177" y="150" text-anchor="end" font-size="12" fill="#1e293b">Cap. 09 · Café, chá, mate …</text><rect x="185" y="137" width="77.5" height="18" rx="4" fill="#0d9488" data-tip="Cap. 09 · Café, chá, mate e especiarias | Exportação: US$ 15.646.285.020 (4,5%)" /><text x="268.5" y="150" font-size="11.5" font-weight="700" fill="#334155">US$ 15,65 bi</text><text x="177" y="180" text-anchor="end" font-size="12" fill="#1e293b">Cap. 87 · Veículos automóv…</text><rect x="185" y="167" width="74.6" height="18" rx="4" fill="#0d9488" data-tip="Cap. 87 · Veículos automóveis, tratores, ciclos e outros veículos terrestres, suas partes e acessórios | Exportação: US$ 15.079.292.430 (4,3%)" /><text x="265.6" y="180" font-size="11.5" font-weight="700" fill="#334155">US$ 15,08 bi</text><text x="177" y="210" text-anchor="end" font-size="12" fill="#1e293b">Cap. 17 · Açúcares e produ…</text><rect x="185" y="197" width="71.0" height="18" rx="4" fill="#0d9488" data-tip="Cap. 17 · Açúcares e produtos de confeitaria | Exportação: US$ 14.338.054.689 (4,1%)" /><text x="262.0" y="210" font-size="11.5" font-weight="700" fill="#334155">US$ 14,34 bi</text><text x="177" y="240" text-anchor="end" font-size="12" fill="#1e293b">Cap. 84 · Reatores nuclear…</text><rect x="185" y="227" width="68.8" height="18" rx="4" fill="#0d9488" data-tip="Cap. 84 · Reatores nucleares, caldeiras, máquinas, aparelhos e instrumentos mecânicos, e suas partes | Exportação: US$ 13.892.171.655 (4,0%)" /><text x="259.8" y="240" font-size="11.5" font-weight="700" fill="#334155">US$ 13,89 bi</text><text x="177" y="270" text-anchor="end" font-size="12" fill="#1e293b">Cap. 72 · Ferro fundido, f…</text><rect x="185" y="257" width="61.1" height="18" rx="4" fill="#0d9488" data-tip="Cap. 72 · Ferro fundido, ferro e aço | Exportação: US$ 12.345.778.386 (3,5%)" /><text x="252.1" y="270" font-size="11.5" font-weight="700" fill="#334155">US$ 12,35 bi</text><text x="177" y="300" text-anchor="end" font-size="12" fill="#1e293b">Cap. 47 · Pastas de madeir…</text><rect x="185" y="287" width="50.3" height="18" rx="4" fill="#0d9488" data-tip="Cap. 47 · Pastas de madeira ou de outras matérias fibrosas celulósicas; papel ou cartão para reciclar (desperdícios e aparas). | Exportação: US$ 10.169.682.029 (2,9%)" /><text x="241.3" y="300" font-size="11.5" font-weight="700" fill="#334155">US$ 10,17 bi</text><text x="177" y="330" text-anchor="end" font-size="12" fill="#1e293b">Cap. 10 · Cereais</text><rect x="185" y="317" width="47.4" height="18" rx="4" fill="#0d9488" data-tip="Cap. 10 · Cereais | Exportação: US$ 9.564.993.824 (2,7%)" /><text x="238.4" y="330" font-size="11.5" font-weight="700" fill="#334155">US$ 9,56 bi</text><text x="177" y="360" text-anchor="end" font-size="12" fill="#1e293b">Cap. 23 · Resíduos e despe…</text><rect x="185" y="347" width="44.3" height="18" rx="4" fill="#0d9488" data-tip="Cap. 23 · Resíduos e desperdícios das indústrias alimentares; alimentos preparados para animais | Exportação: US$ 8.940.179.632 (2,6%)" /><text x="235.3" y="360" font-size="11.5" font-weight="700" fill="#334155">US$ 8,94 bi</text></svg></div>
+      </div>
+      <div class="card">
+        <h2>Top 12 Capítulos NCM Importados</h2>
+        <p class="desc">Bens de capital, insumos industriais e tecnologia lideram as compras externas.</p>
+        <div class="chart-wrap"><svg viewBox="0 0 560 388" width="100%"><text x="177" y="30" text-anchor="end" font-size="12" fill="#1e293b">Cap. 84 · Reatores nuclear…</text><rect x="185" y="17" width="277.0" height="18" rx="4" fill="#dc2626" data-tip="Cap. 84 · Reatores nucleares, caldeiras, máquinas, aparelhos e instrumentos mecânicos, e suas partes | Importação: US$ 47.029.045.293 (16,8%)" /><text x="468.0" y="30" font-size="11.5" font-weight="700" fill="#334155">US$ 47,03 bi</text><text x="177" y="60" text-anchor="end" font-size="12" fill="#1e293b">Cap. 27 · Combustíveis min…</text><rect x="185" y="47" width="179.8" height="18" rx="4" fill="#dc2626" data-tip="Cap. 27 · Combustíveis minerais, óleos minerais e produtos da sua destilação; matérias betuminosas; ceras minerais | Importação: US$ 30.526.234.304 (10,9%)" /><text x="370.8" y="60" font-size="11.5" font-weight="700" fill="#334155">US$ 30,53 bi</text><text x="177" y="90" text-anchor="end" font-size="12" fill="#1e293b">Cap. 85 · Máquinas, aparel…</text><rect x="185" y="77" width="177.5" height="18" rx="4" fill="#dc2626" data-tip="Cap. 85 · Máquinas, aparelhos e materiais elétricos, e suas partes; aparelhos de gravação ou de reprodução de som, aparelhos de gravação ou de reprodução de imagens e de som em televisão, e suas partes e acessórios | Importação: US$ 30.130.882.884 (10,8%)" /><text x="368.5" y="90" font-size="11.5" font-weight="700" fill="#334155">US$ 30,13 bi</text><text x="177" y="120" text-anchor="end" font-size="12" fill="#1e293b">Cap. 87 · Veículos automóv…</text><rect x="185" y="107" width="135.8" height="18" rx="4" fill="#dc2626" data-tip="Cap. 87 · Veículos automóveis, tratores, ciclos e outros veículos terrestres, suas partes e acessórios | Importação: US$ 23.062.121.367 (8,2%)" /><text x="326.8" y="120" font-size="11.5" font-weight="700" fill="#334155">US$ 23,06 bi</text><text x="177" y="150" text-anchor="end" font-size="12" fill="#1e293b">Cap. 31 · Adubos (fertiliz…</text><rect x="185" y="137" width="91.3" height="18" rx="4" fill="#dc2626" data-tip="Cap. 31 · Adubos (fertilizantes) | Importação: US$ 15.493.908.068 (5,5%)" /><text x="282.3" y="150" font-size="11.5" font-weight="700" fill="#334155">US$ 15,49 bi</text><text x="177" y="180" text-anchor="end" font-size="12" fill="#1e293b">Cap. 29 · Produtos químico…</text><rect x="185" y="167" width="88.1" height="18" rx="4" fill="#dc2626" data-tip="Cap. 29 · Produtos químicos orgânicos | Importação: US$ 14.965.616.546 (5,3%)" /><text x="279.1" y="180" font-size="11.5" font-weight="700" fill="#334155">US$ 14,97 bi</text><text x="177" y="210" text-anchor="end" font-size="12" fill="#1e293b">Cap. 30 · Produtos farmacê…</text><rect x="185" y="197" width="85.6" height="18" rx="4" fill="#dc2626" data-tip="Cap. 30 · Produtos farmacêuticos | Importação: US$ 14.539.637.390 (5,2%)" /><text x="276.6" y="210" font-size="11.5" font-weight="700" fill="#334155">US$ 14,54 bi</text><text x="177" y="240" text-anchor="end" font-size="12" fill="#1e293b">Cap. 39 · Plásticos e suas…</text><rect x="185" y="227" width="64.7" height="18" rx="4" fill="#dc2626" data-tip="Cap. 39 · Plásticos e suas obras | Importação: US$ 10.992.018.174 (3,9%)" /><text x="255.7" y="240" font-size="11.5" font-weight="700" fill="#334155">US$ 10,99 bi</text><text x="177" y="270" text-anchor="end" font-size="12" fill="#1e293b">Cap. 90 · Instrumentos e a…</text><rect x="185" y="257" width="56.3" height="18" rx="4" fill="#dc2626" data-tip="Cap. 90 · Instrumentos e aparelhos de óptica, de fotografia, de cinematografia, de medida, de controle ou de precisão; instrumentos e aparelhos médico-cirúrgicos; suas partes e acessórios | Importação: US$ 9.554.949.941 (3,4%)" /><text x="247.3" y="270" font-size="11.5" font-weight="700" fill="#334155">US$ 9,55 bi</text><text x="177" y="300" text-anchor="end" font-size="12" fill="#1e293b">Cap. 38 · Produtos diverso…</text><rect x="185" y="287" width="49.9" height="18" rx="4" fill="#dc2626" data-tip="Cap. 38 · Produtos diversos das indústrias químicas | Importação: US$ 8.474.100.957 (3,0%)" /><text x="240.9" y="300" font-size="11.5" font-weight="700" fill="#334155">US$ 8,47 bi</text><text x="177" y="330" text-anchor="end" font-size="12" fill="#1e293b">Cap. 89 · Embarcações e es…</text><rect x="185" y="317" width="31.9" height="18" rx="4" fill="#dc2626" data-tip="Cap. 89 · Embarcações e estruturas flutuantes | Importação: US$ 5.415.870.156 (1,9%)" /><text x="222.9" y="330" font-size="11.5" font-weight="700" fill="#334155">US$ 5,42 bi</text><text x="177" y="360" text-anchor="end" font-size="12" fill="#1e293b">Cap. 72 · Ferro fundido, f…</text><rect x="185" y="347" width="28.8" height="18" rx="4" fill="#dc2626" data-tip="Cap. 72 · Ferro fundido, ferro e aço | Importação: US$ 4.887.388.013 (1,7%)" /><text x="219.8" y="360" font-size="11.5" font-weight="700" fill="#334155">US$ 4,89 bi</text></svg></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Top 25 Capítulos NCM por Corrente de Comércio</h2>
+      <input class="search-box" type="search" placeholder="Filtrar capítulo NCM ou produto..." data-filter-table="tbl-ncm" />
+      <div class="table-wrap">
+        <table id="tbl-ncm">
+          <thead><tr><th>Cap.</th><th>Descrição NCM</th><th class="num">Exportação</th><th class="num">% Exp.</th><th class="num">Importação</th><th class="num">% Imp.</th><th class="num">Saldo Setorial</th></tr></thead>
+          <tbody><tr><td><strong>27</strong></td><td>Combustíveis minerais, óleos minerais e produtos da sua destilação; matérias betuminosas; ceras minerais</td><td class='num'>US$ 55.955.256.129</td><td class='num'>16,1%</td><td class='num'>US$ 30.526.234.304</td><td class='num'>10,9%</td><td class='num'><span class='badge ok'>+US$ 25.429.021.825</span></td></tr>
+<tr><td><strong>84</strong></td><td>Reatores nucleares, caldeiras, máquinas, aparelhos e instrumentos mecânicos, e suas partes</td><td class='num'>US$ 13.892.171.655</td><td class='num'>4,0%</td><td class='num'>US$ 47.029.045.293</td><td class='num'>16,8%</td><td class='num'><span class='badge neg'>-US$ 33.136.873.638</span></td></tr>
+<tr><td><strong>12</strong></td><td>Sementes e frutos oleaginosos; grãos, sementes e frutos diversos; plantas industriais ou medicinais; palhas e forragens</td><td class='num'>US$ 44.672.157.480</td><td class='num'>12,8%</td><td class='num'>US$ 661.852.907</td><td class='num'>0,2%</td><td class='num'><span class='badge ok'>+US$ 44.010.304.573</span></td></tr>
+<tr><td><strong>87</strong></td><td>Veículos automóveis, tratores, ciclos e outros veículos terrestres, suas partes e acessórios</td><td class='num'>US$ 15.079.292.430</td><td class='num'>4,3%</td><td class='num'>US$ 23.062.121.367</td><td class='num'>8,2%</td><td class='num'><span class='badge neg'>-US$ 7.982.828.937</span></td></tr>
+<tr><td><strong>26</strong></td><td>Minerios, escórias e cinzas</td><td class='num'>US$ 34.887.885.050</td><td class='num'>10,0%</td><td class='num'>US$ 518.266.083</td><td class='num'>0,2%</td><td class='num'><span class='badge ok'>+US$ 34.369.618.967</span></td></tr>
+<tr><td><strong>85</strong></td><td>Máquinas, aparelhos e materiais elétricos, e suas partes; aparelhos de gravação ou de reprodução de som, aparelhos de gravação ou de reprodução de imagens e de som em televisão, e suas partes e acessórios</td><td class='num'>US$ 5.096.232.144</td><td class='num'>1,5%</td><td class='num'>US$ 30.130.882.884</td><td class='num'>10,8%</td><td class='num'><span class='badge neg'>-US$ 25.034.650.740</span></td></tr>
+<tr><td><strong>02</strong></td><td>Carnes e miudezas, comestíveis</td><td class='num'>US$ 29.979.122.102</td><td class='num'>8,6%</td><td class='num'>US$ 366.551.612</td><td class='num'>0,1%</td><td class='num'><span class='badge ok'>+US$ 29.612.570.490</span></td></tr>
+<tr><td><strong>72</strong></td><td>Ferro fundido, ferro e aço</td><td class='num'>US$ 12.345.778.386</td><td class='num'>3,5%</td><td class='num'>US$ 4.887.388.013</td><td class='num'>1,7%</td><td class='num'><span class='badge ok'>+US$ 7.458.390.373</span></td></tr>
+<tr><td><strong>29</strong></td><td>Produtos químicos orgânicos</td><td class='num'>US$ 1.718.401.185</td><td class='num'>0,5%</td><td class='num'>US$ 14.965.616.546</td><td class='num'>5,3%</td><td class='num'><span class='badge neg'>-US$ 13.247.215.361</span></td></tr>
+<tr><td><strong>09</strong></td><td>Café, chá, mate e especiarias</td><td class='num'>US$ 15.646.285.020</td><td class='num'>4,5%</td><td class='num'>US$ 188.640.438</td><td class='num'>0,1%</td><td class='num'><span class='badge ok'>+US$ 15.457.644.582</span></td></tr>
+<tr><td><strong>31</strong></td><td>Adubos (fertilizantes)</td><td class='num'>US$ 315.098.765</td><td class='num'>0,1%</td><td class='num'>US$ 15.493.908.068</td><td class='num'>5,5%</td><td class='num'><span class='badge neg'>-US$ 15.178.809.303</span></td></tr>
+<tr><td><strong>30</strong></td><td>Produtos farmacêuticos</td><td class='num'>US$ 1.267.395.344</td><td class='num'>0,4%</td><td class='num'>US$ 14.539.637.390</td><td class='num'>5,2%</td><td class='num'><span class='badge neg'>-US$ 13.272.242.046</span></td></tr>
+<tr><td><strong>17</strong></td><td>Açúcares e produtos de confeitaria</td><td class='num'>US$ 14.338.054.689</td><td class='num'>4,1%</td><td class='num'>US$ 138.931.225</td><td class='num'>0,0%</td><td class='num'><span class='badge ok'>+US$ 14.199.123.464</span></td></tr>
+<tr><td><strong>39</strong></td><td>Plásticos e suas obras</td><td class='num'>US$ 3.133.632.459</td><td class='num'>0,9%</td><td class='num'>US$ 10.992.018.174</td><td class='num'>3,9%</td><td class='num'><span class='badge neg'>-US$ 7.858.385.715</span></td></tr>
+<tr><td><strong>10</strong></td><td>Cereais</td><td class='num'>US$ 9.564.993.824</td><td class='num'>2,7%</td><td class='num'>US$ 2.590.058.369</td><td class='num'>0,9%</td><td class='num'><span class='badge ok'>+US$ 6.974.935.455</span></td></tr>
+<tr><td><strong>90</strong></td><td>Instrumentos e aparelhos de óptica, de fotografia, de cinematografia, de medida, de controle ou de precisão; instrumentos e aparelhos médico-cirúrgicos; suas partes e acessórios</td><td class='num'>US$ 1.289.100.205</td><td class='num'>0,4%</td><td class='num'>US$ 9.554.949.941</td><td class='num'>3,4%</td><td class='num'><span class='badge neg'>-US$ 8.265.849.736</span></td></tr>
+<tr><td><strong>47</strong></td><td>Pastas de madeira ou de outras matérias fibrosas celulósicas; papel ou cartão para reciclar (desperdícios e aparas).</td><td class='num'>US$ 10.169.682.029</td><td class='num'>2,9%</td><td class='num'>US$ 233.039.101</td><td class='num'>0,1%</td><td class='num'><span class='badge ok'>+US$ 9.936.642.928</span></td></tr>
+<tr><td><strong>38</strong></td><td>Produtos diversos das indústrias químicas</td><td class='num'>US$ 1.431.832.121</td><td class='num'>0,4%</td><td class='num'>US$ 8.474.100.957</td><td class='num'>3,0%</td><td class='num'><span class='badge neg'>-US$ 7.042.268.836</span></td></tr>
+<tr><td><strong>88</strong></td><td>Aeronaves e aparelhos espaciais, e suas partes</td><td class='num'>US$ 4.891.271.566</td><td class='num'>1,4%</td><td class='num'>US$ 4.561.522.375</td><td class='num'>1,6%</td><td class='num'><span class='badge ok'>+US$ 329.749.191</span></td></tr>
+<tr><td><strong>23</strong></td><td>Resíduos e desperdícios das indústrias alimentares; alimentos preparados para animais</td><td class='num'>US$ 8.940.179.632</td><td class='num'>2,6%</td><td class='num'>US$ 476.882.530</td><td class='num'>0,2%</td><td class='num'><span class='badge ok'>+US$ 8.463.297.102</span></td></tr>
+<tr><td><strong>71</strong></td><td>Pérolas naturais ou cultivadas, pedras preciosas ou semipreciosas e semelhantes, metais preciosos, metais folheados ou chapeados de metais preciosos (plaquê), e suas obras; bijuterias; moedas</td><td class='num'>US$ 7.194.841.805</td><td class='num'>2,1%</td><td class='num'>US$ 1.131.607.591</td><td class='num'>0,4%</td><td class='num'><span class='badge ok'>+US$ 6.063.234.214</span></td></tr>
+<tr><td><strong>28</strong></td><td>Produtos químicos inorgânicos; compostos inorgânicos ou orgânicos de metais preciosos, de elementos radioativos, de metais das terras raras ou de isótopos</td><td class='num'>US$ 5.077.321.720</td><td class='num'>1,5%</td><td class='num'>US$ 3.113.729.129</td><td class='num'>1,1%</td><td class='num'><span class='badge ok'>+US$ 1.963.592.591</span></td></tr>
+<tr><td><strong>40</strong></td><td>Borracha e suas obras</td><td class='num'>US$ 1.915.238.329</td><td class='num'>0,5%</td><td class='num'>US$ 4.776.215.677</td><td class='num'>1,7%</td><td class='num'><span class='badge neg'>-US$ 2.860.977.348</span></td></tr>
+<tr><td><strong>73</strong></td><td>Obras de ferro fundido, ferro ou aço</td><td class='num'>US$ 1.900.239.006</td><td class='num'>0,5%</td><td class='num'>US$ 4.455.004.503</td><td class='num'>1,6%</td><td class='num'><span class='badge neg'>-US$ 2.554.765.497</span></td></tr>
+<tr><td><strong>89</strong></td><td>Embarcações e estruturas flutuantes</td><td class='num'>US$ 79.843.731</td><td class='num'>0,0%</td><td class='num'>US$ 5.415.870.156</td><td class='num'>1,9%</td><td class='num'><span class='badge neg'>-US$ 5.336.026.425</span></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    
+  </main>
+  <footer>
+    <div class="container">
+      <strong>Comex Brasil Lakehouse</strong> · Fonte oficial: API Pública ComexStat (MDIC) · Última atualização da base MDIC: <strong>04/12/2026</strong> · Valores monetários em US$ FOB (padrão internacional OMC/MDIC) com formatação brasileira (pt-BR).
+    </div>
+  </footer>
+  
+<div id="tooltip" class="tooltip"></div>
+<script>
+(function() {
+  const tip = document.getElementById('tooltip');
+  document.querySelectorAll('[data-tip]').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.addEventListener('mouseenter', e => {
+      tip.textContent = el.getAttribute('data-tip');
+      tip.style.opacity = '1';
+    });
+    el.addEventListener('mousemove', e => {
+      tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 330) + 'px';
+      tip.style.top = (e.clientY - 38) + 'px';
+    });
+    el.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
+  });
+  document.querySelectorAll('[data-filter-table]').forEach(input => {
+    const tableId = input.getAttribute('data-filter-table');
+    const table = document.getElementById(tableId);
+    if (!table) return;
+    input.addEventListener('input', () => {
+      const q = input.value.toLowerCase();
+      table.querySelectorAll('tbody tr').forEach(tr => {
+        tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

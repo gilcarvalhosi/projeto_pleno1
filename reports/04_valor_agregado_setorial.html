@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>04 · Valor Agregado Setorial (US$/kg) · Comex Brasil Lakehouse</title>
+  <style>
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --primary: #0f4c81;
+  --export: #0d9488;
+  --import: #dc2626;
+  --surplus: #16a34a;
+  --accent: #f59e0b;
+  --purple: #6366f1;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+header.hero {
+  background: linear-gradient(135deg, #0b2545 0%, #0f4c81 60%, #136f63 100%);
+  color: #fff;
+  padding: 28px 24px 22px;
+}
+.container { max-width: 1220px; margin: 0 auto; padding: 0 20px; }
+.eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; font-weight: 600; }
+header.hero h1 { margin: 6px 0 8px; font-size: 28px; line-height: 1.2; }
+header.hero p.subtitle { margin: 0; opacity: 0.92; max-width: 860px; font-size: 15px; }
+nav.topnav {
+  background: #0b2545;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+nav.topnav .container { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px; }
+nav.topnav a {
+  color: #dbeafe;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  transition: background 0.15s;
+}
+nav.topnav a:hover { background: rgba(255,255,255,0.14); }
+nav.topnav a.active { background: #14b8a6; color: #06282a; }
+main { padding: 26px 0 48px; }
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.kpi .label { font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
+.kpi .value { font-size: 24px; font-weight: 800; margin-top: 6px; color: var(--ink); }
+.kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.kpi.export { border-top: 4px solid var(--export); }
+.kpi.import { border-top: 4px solid var(--import); }
+.kpi.surplus { border-top: 4px solid var(--surplus); }
+.kpi.primary { border-top: 4px solid var(--primary); }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.card h2 { margin: 0 0 6px; font-size: 18px; color: var(--primary); }
+.card p.desc { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; }
+.chart-wrap { width: 100%; overflow-x: auto; position: relative; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 10px 0 6px; font-size: 13px; color: var(--muted); }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+th { background: #f8fafc; font-weight: 700; color: var(--primary); position: sticky; top: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:hover td { background: #f8fafc; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.badge.ok { background: #dcfce7; color: #166534; }
+.badge.warn { background: #fef3c7; color: #92400e; }
+.badge.neg { background: #fee2e2; color: #991b1b; }
+.badge.info { background: #e0f2fe; color: #075985; }
+.insight {
+  background: #eff6ff;
+  border-left: 4px solid var(--primary);
+  padding: 14px 16px;
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  margin-top: 12px;
+}
+.search-box {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  width: 100%;
+  max-width: 340px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.tooltip {
+  position: fixed;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.94);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  opacity: 0;
+  transition: opacity 0.1s;
+  z-index: 99;
+  max-width: 320px;
+}
+footer {
+  border-top: 1px solid var(--border);
+  padding: 20px 0 36px;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+}
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 18px;
+}
+.portal-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.portal-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  border-color: var(--primary);
+}
+.portal-card h3 { margin: 8px 0 6px; color: var(--primary); font-size: 17px; }
+.portal-card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">Projeto1 · Trilha Pleno · Aceleração EmpregaDados · Autor: Gilberto Carvalho</div>
+      <h1>04 · Valor Agregado Setorial (US$/kg)</h1>
+      <p class="subtitle">Qual é a diferença de densidade de valor entre as commodities exportadas e os manufaturados de alta tecnologia importados?</p>
+    </div>
+  </header>
+  <nav class="topnav">
+    <div class="container"><a href="index.html" class="">Portal</a>
+<a href="01_balanca_comercial_mensal.html" class="">01 · Balança Mensal</a>
+<a href="02_ranking_estados_uf.html" class="">02 · Estados (UF)</a>
+<a href="03_pauta_exportadora_importadora.html" class="">03 · Pauta NCM</a>
+<a href="04_valor_agregado_setorial.html" class="active">04 · Valor Agregado</a>
+<a href="05_sazonalidade_macroregioes.html" class="">05 · Macrorregiões</a>
+<a href="06_qualidade_governanca_reconciliacao.html" class="">06 · Governança &amp; DQ</a></div>
+  </nav>
+  <main class="container">
+    
+    <div class="kpi-grid">
+      <div class="kpi export"><div class="label">Preço Médio Exportado</div><div class="value">US$ 0,41 / kg</div><div class="sub">859,83 milhões de toneladas</div></div>
+      <div class="kpi import"><div class="label">Preço Médio Importado</div><div class="value">US$ 1,50 / kg</div><div class="sub">186,87 milhões de toneladas</div></div>
+      <div class="kpi primary"><div class="label">Razão de Valor Agregado</div><div class="value">3,70x</div><div class="sub">Cada kg importado vale 3,70x mais que o kg exportado</div></div>
+      <div class="kpi surplus"><div class="label">Razão de Volume Físico</div><div class="value">4,60x</div><div class="sub">Brasil embarca 4,60x mais peso do que importa</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>Maior Valor Agregado — Exportações (US$/kg)</h2>
+        <p class="desc">Capítulos com volume anual >= US$ 500 milhões (<code>gold.valor_agregado_setorial</code>).</p>
+        <div class="chart-wrap"><svg viewBox="0 0 560 388" width="100%"><text x="177" y="30" text-anchor="end" font-size="12" fill="#1e293b">Cap. 88 · Aeronaves e apar…</text><rect x="185" y="17" width="277.0" height="18" rx="4" fill="#0f4c81" data-tip="Exportação Cap. 88 | US$/kg: US$ 1.123,03 | Total: US$ 4,89 bi" /><text x="468.0" y="30" font-size="11.5" font-weight="700" fill="#334155">US$ 1.123,03/kg</text><text x="177" y="60" text-anchor="end" font-size="12" fill="#1e293b">Cap. 71 · Pérolas naturais…</text><rect x="185" y="47" width="80.0" height="18" rx="4" fill="#0f4c81" data-tip="Exportação Cap. 71 | US$/kg: US$ 324,50 | Total: US$ 7,19 bi" /><text x="271.0" y="60" font-size="11.5" font-weight="700" fill="#334155">US$ 324,50/kg</text><text x="177" y="90" text-anchor="end" font-size="12" fill="#1e293b">Cap. 90 · Instrumentos e a…</text><rect x="185" y="77" width="19.0" height="18" rx="4" fill="#0f4c81" data-tip="Exportação Cap. 90 | US$/kg: US$ 77,07 | Total: US$ 1,29 bi" /><text x="210.0" y="90" font-size="11.5" font-weight="700" fill="#334155">US$ 77,07/kg</text><text x="177" y="120" text-anchor="end" font-size="12" fill="#1e293b">Cap. 30 · Produtos farmacê…</text><rect x="185" y="107" width="6.7" height="18" rx="4" fill="#0f4c81" data-tip="Exportação Cap. 30 | US$/kg: US$ 27,34 | Total: US$ 1,27 bi" /><text x="197.7" y="120" font-size="11.5" font-weight="700" fill="#334155">US$ 27,34/kg</text><text x="177" y="150" text-anchor="end" font-size="12" fill="#1e293b">Cap. 64 · Calçados, polain…</text><rect x="185" y="137" width="4.9" height="18" rx="4" fill="#0f4c81" data-tip="Exportação Cap. 64 | US$/kg: US$ 20,05 | Total: US$ 1,06 bi" /><text x="195.9" y="150" font-size="11.5" font-weight="700" fill="#334155">US$ 20,05/kg</text><text x="177" y="180" text-anchor="end" font-size="12" fill="#1e293b">Cap. 85 · Máquinas, aparel…</text><rect x="185" y="167" width="2.9" height="18" rx="4" fill="#0f4c81" data-tip="Exportação Cap. 85 | US$/kg: US$ 11,90 | Total: US$ 5,10 bi" /><text x="193.9" y="180" font-size="11.5" font-weight="700" fill="#334155">US$ 11,90/kg</text><text x="177" y="210" text-anchor="end" font-size="12" fill="#1e293b">Cap. 84 · Reatores nuclear…</text><rect x="185" y="197" width="2.9" height="18" rx="4" fill="#0f4c81" data-tip="Exportação Cap. 84 | US$/kg: US$ 11,65 | Total: US$ 13,89 bi" /><text x="193.9" y="210" font-size="11.5" font-weight="700" fill="#334155">US$ 11,65/kg</text><text x="177" y="240" text-anchor="end" font-size="12" fill="#1e293b">Cap. 87 · Veículos automóv…</text><rect x="185" y="227" width="2.5" height="18" rx="4" fill="#0f4c81" data-tip="Exportação Cap. 87 | US$/kg: US$ 10,19 | Total: US$ 15,08 bi" /><text x="193.5" y="240" font-size="11.5" font-weight="700" fill="#334155">US$ 10,19/kg</text><text x="177" y="270" text-anchor="end" font-size="12" fill="#1e293b">Cap. 18 · Cacau e suas pre…</text><rect x="185" y="257" width="2.2" height="18" rx="4" fill="#0f4c81" data-tip="Exportação Cap. 18 | US$/kg: US$ 8,92 | Total: US$ 804,95 mi" /><text x="193.2" y="270" font-size="11.5" font-weight="700" fill="#334155">US$ 8,92/kg</text><text x="177" y="300" text-anchor="end" font-size="12" fill="#1e293b">Cap. 74 · Cobre e suas obras</text><rect x="185" y="287" width="2.0" height="18" rx="4" fill="#0f4c81" data-tip="Exportação Cap. 74 | US$/kg: US$ 6,95 | Total: US$ 921,74 mi" /><text x="192.7" y="300" font-size="11.5" font-weight="700" fill="#334155">US$ 6,95/kg</text><text x="177" y="330" text-anchor="end" font-size="12" fill="#1e293b">Cap. 33 · Óleos essenciais…</text><rect x="185" y="317" width="2.0" height="18" rx="4" fill="#0f4c81" data-tip="Exportação Cap. 33 | US$/kg: US$ 6,75 | Total: US$ 1,31 bi" /><text x="192.7" y="330" font-size="11.5" font-weight="700" fill="#334155">US$ 6,75/kg</text><text x="177" y="360" text-anchor="end" font-size="12" fill="#1e293b">Cap. 09 · Café, chá, mate …</text><rect x="185" y="347" width="2.0" height="18" rx="4" fill="#0f4c81" data-tip="Exportação Cap. 09 | US$/kg: US$ 6,36 | Total: US$ 15,65 bi" /><text x="192.6" y="360" font-size="11.5" font-weight="700" fill="#334155">US$ 6,36/kg</text></svg></div>
+      </div>
+      <div class="card">
+        <h2>Maior Valor Agregado — Importações (US$/kg)</h2>
+        <p class="desc">Fármacos, aeronaves, instrumentos ópticos e semicondutores puxam a densidade tecnológica.</p>
+        <div class="chart-wrap"><svg viewBox="0 0 560 388" width="100%"><text x="177" y="30" text-anchor="end" font-size="12" fill="#1e293b">Cap. 88 · Aeronaves e apar…</text><rect x="185" y="17" width="277.0" height="18" rx="4" fill="#6366f1" data-tip="Importação Cap. 88 | US$/kg: US$ 763,11 | Total: US$ 4,56 bi" /><text x="468.0" y="30" font-size="11.5" font-weight="700" fill="#334155">US$ 763,11/kg</text><text x="177" y="60" text-anchor="end" font-size="12" fill="#1e293b">Cap. 30 · Produtos farmacê…</text><rect x="185" y="47" width="72.7" height="18" rx="4" fill="#6366f1" data-tip="Importação Cap. 30 | US$/kg: US$ 200,25 | Total: US$ 14,54 bi" /><text x="263.7" y="60" font-size="11.5" font-weight="700" fill="#334155">US$ 200,25/kg</text><text x="177" y="90" text-anchor="end" font-size="12" fill="#1e293b">Cap. 71 · Pérolas naturais…</text><rect x="185" y="77" width="37.8" height="18" rx="4" fill="#6366f1" data-tip="Importação Cap. 71 | US$/kg: US$ 104,00 | Total: US$ 1,13 bi" /><text x="228.8" y="90" font-size="11.5" font-weight="700" fill="#334155">US$ 104,00/kg</text><text x="177" y="120" text-anchor="end" font-size="12" fill="#1e293b">Cap. 90 · Instrumentos e a…</text><rect x="185" y="107" width="26.2" height="18" rx="4" fill="#6366f1" data-tip="Importação Cap. 90 | US$/kg: US$ 72,22 | Total: US$ 9,55 bi" /><text x="217.2" y="120" font-size="11.5" font-weight="700" fill="#334155">US$ 72,22/kg</text><text x="177" y="150" text-anchor="end" font-size="12" fill="#1e293b">Cap. 64 · Calçados, polain…</text><rect x="185" y="137" width="8.3" height="18" rx="4" fill="#6366f1" data-tip="Importação Cap. 64 | US$/kg: US$ 22,81 | Total: US$ 629,24 mi" /><text x="199.3" y="150" font-size="11.5" font-weight="700" fill="#334155">US$ 22,81/kg</text><text x="177" y="180" text-anchor="end" font-size="12" fill="#1e293b">Cap. 89 · Embarcações e es…</text><rect x="185" y="167" width="6.6" height="18" rx="4" fill="#6366f1" data-tip="Importação Cap. 89 | US$/kg: US$ 18,22 | Total: US$ 5,42 bi" /><text x="197.6" y="180" font-size="11.5" font-weight="700" fill="#334155">US$ 18,22/kg</text><text x="177" y="210" text-anchor="end" font-size="12" fill="#1e293b">Cap. 62 · Vestuário e seus…</text><rect x="185" y="197" width="5.7" height="18" rx="4" fill="#6366f1" data-tip="Importação Cap. 62 | US$/kg: US$ 15,59 | Total: US$ 1,12 bi" /><text x="196.7" y="210" font-size="11.5" font-weight="700" fill="#334155">US$ 15,59/kg</text><text x="177" y="240" text-anchor="end" font-size="12" fill="#1e293b">Cap. 84 · Reatores nuclear…</text><rect x="185" y="227" width="5.3" height="18" rx="4" fill="#6366f1" data-tip="Importação Cap. 84 | US$/kg: US$ 14,56 | Total: US$ 47,03 bi" /><text x="196.3" y="240" font-size="11.5" font-weight="700" fill="#334155">US$ 14,56/kg</text><text x="177" y="270" text-anchor="end" font-size="12" fill="#1e293b">Cap. 33 · Óleos essenciais…</text><rect x="185" y="257" width="5.1" height="18" rx="4" fill="#6366f1" data-tip="Importação Cap. 33 | US$/kg: US$ 14,12 | Total: US$ 1,03 bi" /><text x="196.1" y="270" font-size="11.5" font-weight="700" fill="#334155">US$ 14,12/kg</text><text x="177" y="300" text-anchor="end" font-size="12" fill="#1e293b">Cap. 85 · Máquinas, aparel…</text><rect x="185" y="287" width="4.7" height="18" rx="4" fill="#6366f1" data-tip="Importação Cap. 85 | US$/kg: US$ 13,03 | Total: US$ 30,13 bi" /><text x="195.7" y="300" font-size="11.5" font-weight="700" fill="#334155">US$ 13,03/kg</text><text x="177" y="330" text-anchor="end" font-size="12" fill="#1e293b">Cap. 61 · Vestuário e seus…</text><rect x="185" y="317" width="4.2" height="18" rx="4" fill="#6366f1" data-tip="Importação Cap. 61 | US$/kg: US$ 11,58 | Total: US$ 1,23 bi" /><text x="195.2" y="330" font-size="11.5" font-weight="700" fill="#334155">US$ 11,58/kg</text><text x="177" y="360" text-anchor="end" font-size="12" fill="#1e293b">Cap. 74 · Cobre e suas obras</text><rect x="185" y="347" width="3.6" height="18" rx="4" fill="#6366f1" data-tip="Importação Cap. 74 | US$/kg: US$ 9,98 | Total: US$ 2,99 bi" /><text x="194.6" y="360" font-size="11.5" font-weight="700" fill="#334155">US$ 9,98/kg</text></svg></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Distribuição por Faixa de Valor Agregado (Exportação vs Importação)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fluxo</th><th>Faixa de Densidade (US$/kg)</th><th class="num">Capítulos</th><th class="num">Valor FOB Total</th><th class="num">% do Fluxo</th><th class="num">Peso Total</th></tr></thead>
+          <tbody><tr><td><span class='badge ok'>Exportação</span></td><td>Commodity / Volume Intensivo (&lt; US$ 2/kg)</td><td class='num'>30</td><td class='num'>US$ 226.648.374.768</td><td class='num'>65,1%</td><td class='num'>838,19 mi t</td></tr>
+<tr><td><span class='badge ok'>Exportação</span></td><td>Valor Intermediário (US$ 2 a 20/kg)</td><td class='num'>48</td><td class='num'>US$ 104.336.819.022</td><td class='num'>30,0%</td><td class='num'>21,46 mi t</td></tr>
+<tr><td><span class='badge ok'>Exportação</span></td><td>Alto Valor Agregado (&gt;= US$ 20/kg)</td><td class='num'>18</td><td class='num'>US$ 17.293.262.555</td><td class='num'>5,0%</td><td class='num'>0,19 mi t</td></tr>
+<tr><td><span class='badge neg'>Importação</span></td><td>Valor Intermediário (US$ 2 a 20/kg)</td><td class='num'>57</td><td class='num'>US$ 168.790.627.630</td><td class='num'>60,2%</td><td class='num'>25,05 mi t</td></tr>
+<tr><td><span class='badge neg'>Importação</span></td><td>Commodity / Volume Intensivo (&lt; US$ 2/kg)</td><td class='num'>25</td><td class='num'>US$ 79.804.118.236</td><td class='num'>28,5%</td><td class='num'>161,55 mi t</td></tr>
+<tr><td><span class='badge neg'>Importação</span></td><td>Alto Valor Agregado (&gt;= US$ 20/kg)</td><td class='num'>14</td><td class='num'>US$ 31.613.687.809</td><td class='num'>11,3%</td><td class='num'>0,27 mi t</td></tr></tbody>
+        </table>
+      </div>
+      <div class="insight"><strong>Insight Estratégico:</strong> A análise de densidade de valor revela o perfil estrutural do comércio exterior brasileiro: o país exporta <strong>859,83 milhões de toneladas</strong> a <strong>US$ 0,41/kg</strong>, enquanto importa <strong>186,87 milhões de toneladas</strong> a <strong>US$ 1,50/kg</strong> — um multiplicador de <strong>3,70x</strong> em valor agregado por quilograma.</div>
+    </div>
+    
+  </main>
+  <footer>
+    <div class="container">
+      <strong>Comex Brasil Lakehouse</strong> · Fonte oficial: API Pública ComexStat (MDIC) · Última atualização da base MDIC: <strong>04/12/2026</strong> · Valores monetários em US$ FOB (padrão internacional OMC/MDIC) com formatação brasileira (pt-BR).
+    </div>
+  </footer>
+  
+<div id="tooltip" class="tooltip"></div>
+<script>
+(function() {
+  const tip = document.getElementById('tooltip');
+  document.querySelectorAll('[data-tip]').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.addEventListener('mouseenter', e => {
+      tip.textContent = el.getAttribute('data-tip');
+      tip.style.opacity = '1';
+    });
+    el.addEventListener('mousemove', e => {
+      tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 330) + 'px';
+      tip.style.top = (e.clientY - 38) + 'px';
+    });
+    el.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
+  });
+  document.querySelectorAll('[data-filter-table]').forEach(input => {
+    const tableId = input.getAttribute('data-filter-table');
+    const table = document.getElementById(tableId);
+    if (!table) return;
+    input.addEventListener('input', () => {
+      const q = input.value.toLowerCase();
+      table.querySelectorAll('tbody tr').forEach(tr => {
+        tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -91,3 +91,24 @@ def test_gitignore_protects_local_and_credentials() -> None:
     gitignore = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
     for required_entry in ("local/", ".env", ".databrickscfg", ".databricks/", "*.pem", "*.key"):
         assert required_entry in gitignore, f"Entrada obrigatória ausente no .gitignore: {required_entry}"
+
+
+def test_html_reports_exist_and_have_no_external_scripts() -> None:
+    expected_reports = [
+        "index.html",
+        "01_balanca_comercial_mensal.html",
+        "02_ranking_estados_uf.html",
+        "03_pauta_exportadora_importadora.html",
+        "04_valor_agregado_setorial.html",
+        "05_sazonalidade_macroregioes.html",
+        "06_qualidade_governanca_reconciliacao.html",
+    ]
+    reports_dir = REPO_ROOT / "reports"
+    for name in expected_reports:
+        fpath = reports_dir / name
+        assert fpath.exists(), f"Relatório obrigatório ausente: {name}"
+        html_text = fpath.read_text(encoding="utf-8")
+        assert "<!DOCTYPE html>" in html_text
+        assert "Gilberto Carvalho" in html_text
+        assert "<script src=\"http" not in html_text.lower(), f"Script externo não permitido em {name}"
+

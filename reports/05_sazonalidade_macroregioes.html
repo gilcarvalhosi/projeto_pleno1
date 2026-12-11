@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>05 · Sazonalidade Mensal por Macrorregião · Comex Brasil Lakehouse</title>
+  <style>
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --primary: #0f4c81;
+  --export: #0d9488;
+  --import: #dc2626;
+  --surplus: #16a34a;
+  --accent: #f59e0b;
+  --purple: #6366f1;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+header.hero {
+  background: linear-gradient(135deg, #0b2545 0%, #0f4c81 60%, #136f63 100%);
+  color: #fff;
+  padding: 28px 24px 22px;
+}
+.container { max-width: 1220px; margin: 0 auto; padding: 0 20px; }
+.eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; font-weight: 600; }
+header.hero h1 { margin: 6px 0 8px; font-size: 28px; line-height: 1.2; }
+header.hero p.subtitle { margin: 0; opacity: 0.92; max-width: 860px; font-size: 15px; }
+nav.topnav {
+  background: #0b2545;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+nav.topnav .container { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px; }
+nav.topnav a {
+  color: #dbeafe;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  transition: background 0.15s;
+}
+nav.topnav a:hover { background: rgba(255,255,255,0.14); }
+nav.topnav a.active { background: #14b8a6; color: #06282a; }
+main { padding: 26px 0 48px; }
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.kpi .label { font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
+.kpi .value { font-size: 24px; font-weight: 800; margin-top: 6px; color: var(--ink); }
+.kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.kpi.export { border-top: 4px solid var(--export); }
+.kpi.import { border-top: 4px solid var(--import); }
+.kpi.surplus { border-top: 4px solid var(--surplus); }
+.kpi.primary { border-top: 4px solid var(--primary); }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.card h2 { margin: 0 0 6px; font-size: 18px; color: var(--primary); }
+.card p.desc { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; }
+.chart-wrap { width: 100%; overflow-x: auto; position: relative; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 10px 0 6px; font-size: 13px; color: var(--muted); }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+th { background: #f8fafc; font-weight: 700; color: var(--primary); position: sticky; top: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:hover td { background: #f8fafc; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.badge.ok { background: #dcfce7; color: #166534; }
+.badge.warn { background: #fef3c7; color: #92400e; }
+.badge.neg { background: #fee2e2; color: #991b1b; }
+.badge.info { background: #e0f2fe; color: #075985; }
+.insight {
+  background: #eff6ff;
+  border-left: 4px solid var(--primary);
+  padding: 14px 16px;
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  margin-top: 12px;
+}
+.search-box {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  width: 100%;
+  max-width: 340px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.tooltip {
+  position: fixed;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.94);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  opacity: 0;
+  transition: opacity 0.1s;
+  z-index: 99;
+  max-width: 320px;
+}
+footer {
+  border-top: 1px solid var(--border);
+  padding: 20px 0 36px;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+}
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 18px;
+}
+.portal-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.portal-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  border-color: var(--primary);
+}
+.portal-card h3 { margin: 8px 0 6px; color: var(--primary); font-size: 17px; }
+.portal-card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">Projeto1 · Trilha Pleno · Aceleração EmpregaDados · Autor: Gilberto Carvalho</div>
+      <h1>05 · Sazonalidade Mensal por Macrorregião</h1>
+      <p class="subtitle">Como a sazonalidade de safras e a concentração industrial moldam o comércio exterior de cada região do Brasil ao longo do ano?</p>
+    </div>
+  </header>
+  <nav class="topnav">
+    <div class="container"><a href="index.html" class="">Portal</a>
+<a href="01_balanca_comercial_mensal.html" class="">01 · Balança Mensal</a>
+<a href="02_ranking_estados_uf.html" class="">02 · Estados (UF)</a>
+<a href="03_pauta_exportadora_importadora.html" class="">03 · Pauta NCM</a>
+<a href="04_valor_agregado_setorial.html" class="">04 · Valor Agregado</a>
+<a href="05_sazonalidade_macroregioes.html" class="active">05 · Macrorregiões</a>
+<a href="06_qualidade_governanca_reconciliacao.html" class="">06 · Governança &amp; DQ</a></div>
+  </nav>
+  <main class="container">
+    
+    <div class="kpi-grid">
+      <div class="kpi primary"><div class="label">Líder Nacional (Exportação)</div><div class="value">Sudeste · US$ 176,71 bi</div><div class="sub">50,7% das exportações</div></div>
+      <div class="kpi surplus"><div class="label">Maior Saldo Regional</div><div class="value">Centro-Oeste · +US$ 41,78 bi</div><div class="sub">Superávit impulsionado pelo agronegócio</div></div>
+      <div class="kpi export"><div class="label">Pico da Safra (Centro-Oeste)</div><div class="value">Mar/2025</div><div class="sub">US$ 5,42 bi embarcados no mês</div></div>
+      <div class="kpi import"><div class="label">Maior Demanda Importadora</div><div class="value">Sudeste · US$ 150,82 bi</div><div class="sub">53,8% das importações do país</div></div>
+    </div>
+    <div class="card">
+      <h2>Curva de Sazonalidade Mensal das Exportações por Macrorregião (2025)</h2>
+      <p class="desc">Origem: <code>gold.balanca_por_regiao_mes</code>. Observe o efeito safra do Centro-Oeste no 1º semestre frente à estabilidade industrial/petrolífera do Sudeste.</p>
+      <div class="legend"><span class="legend-item"><span class="dot" style="background:#0f4c81"></span>Sudeste</span><span class="legend-item"><span class="dot" style="background:#0d9488"></span>Sul</span><span class="legend-item"><span class="dot" style="background:#f59e0b"></span>Centro-Oeste</span><span class="legend-item"><span class="dot" style="background:#16a34a"></span>Norte</span><span class="legend-item"><span class="dot" style="background:#6366f1"></span>Nordeste</span></div>
+      <div class="chart-wrap"><svg viewBox="0 0 1120 380" width="100%"><line x1="84" y1="332.0" x2="1090" y2="332.0" stroke="#e2e8f0" stroke-dasharray="3,3" /><text x="74" y="336.0" text-anchor="end" font-size="11" fill="#64748b">US$ 0,00</text><line x1="84" y1="255.0" x2="1090" y2="255.0" stroke="#e2e8f0" stroke-dasharray="3,3" /><text x="74" y="259.0" text-anchor="end" font-size="11" fill="#64748b">US$ 4,47 bi</text><line x1="84" y1="178.0" x2="1090" y2="178.0" stroke="#e2e8f0" stroke-dasharray="3,3" /><text x="74" y="182.0" text-anchor="end" font-size="11" fill="#64748b">US$ 8,94 bi</text><line x1="84" y1="101.0" x2="1090" y2="101.0" stroke="#e2e8f0" stroke-dasharray="3,3" /><text x="74" y="105.0" text-anchor="end" font-size="11" fill="#64748b">US$ 13,41 bi</text><line x1="84" y1="24.0" x2="1090" y2="24.0" stroke="#e2e8f0" stroke-dasharray="3,3" /><text x="74" y="28.0" text-anchor="end" font-size="11" fill="#64748b">US$ 17,89 bi</text><text x="84.0" y="364" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Jan</text><text x="175.5" y="364" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Fev</text><text x="266.9" y="364" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Mar</text><text x="358.4" y="364" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Abr</text><text x="449.8" y="364" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Mai</text><text x="541.3" y="364" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Jun</text><text x="632.7" y="364" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Jul</text><text x="724.2" y="364" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Ago</text><text x="815.6" y="364" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Set</text><text x="907.1" y="364" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Out</text><text x="998.5" y="364" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Nov</text><text x="1090.0" y="364" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Dez</text><polyline fill="none" stroke="#0f4c81" stroke-width="2.8" points="84.0,92.4 175.5,139.0 266.9,94.9 358.4,77.3 449.8,71.0 541.3,82.4 632.7,52.0 724.2,76.8 815.6,65.1 907.1,55.0 998.5,74.3 1090.0,60.8" /><circle cx="84.0" cy="92.4" r="4.2" fill="#0f4c81" stroke="#fff" stroke-width="1.5" data-tip="Sudeste · Jan/2025 · Exportação: US$ 13.912.608.591" /><circle cx="175.5" cy="139.0" r="4.2" fill="#0f4c81" stroke="#fff" stroke-width="1.5" data-tip="Sudeste · Fev/2025 · Exportação: US$ 11.209.766.035" /><circle cx="266.9" cy="94.9" r="4.2" fill="#0f4c81" stroke="#fff" stroke-width="1.5" data-tip="Sudeste · Mar/2025 · Exportação: US$ 13.768.572.588" /><circle cx="358.4" cy="77.3" r="4.2" fill="#0f4c81" stroke="#fff" stroke-width="1.5" data-tip="Sudeste · Abr/2025 · Exportação: US$ 14.791.851.559" /><circle cx="449.8" cy="71.0" r="4.2" fill="#0f4c81" stroke="#fff" stroke-width="1.5" data-tip="Sudeste · Mai/2025 · Exportação: US$ 15.154.566.241" /><circle cx="541.3" cy="82.4" r="4.2" fill="#0f4c81" stroke="#fff" stroke-width="1.5" data-tip="Sudeste · Jun/2025 · Exportação: US$ 14.493.308.114" /><circle cx="632.7" cy="52.0" r="4.2" fill="#0f4c81" stroke="#fff" stroke-width="1.5" data-tip="Sudeste · Jul/2025 · Exportação: US$ 16.259.448.691" /><circle cx="724.2" cy="76.8" r="4.2" fill="#0f4c81" stroke="#fff" stroke-width="1.5" data-tip="Sudeste · Ago/2025 · Exportação: US$ 14.821.762.758" /><circle cx="815.6" cy="65.1" r="4.2" fill="#0f4c81" stroke="#fff" stroke-width="1.5" data-tip="Sudeste · Set/2025 · Exportação: US$ 15.495.923.394" /><circle cx="907.1" cy="55.0" r="4.2" fill="#0f4c81" stroke="#fff" stroke-width="1.5" data-tip="Sudeste · Out/2025 · Exportação: US$ 16.085.595.843" /><circle cx="998.5" cy="74.3" r="4.2" fill="#0f4c81" stroke="#fff" stroke-width="1.5" data-tip="Sudeste · Nov/2025 · Exportação: US$ 14.963.471.837" /><circle cx="1090.0" cy="60.8" r="4.2" fill="#0f4c81" stroke="#fff" stroke-width="1.5" data-tip="Sudeste · Dez/2025 · Exportação: US$ 15.749.445.768" /><polyline fill="none" stroke="#0d9488" stroke-width="2.8" points="84.0,261.9 175.5,258.8 266.9,251.9 358.4,253.5 449.8,256.4 541.3,252.9 632.7,246.4 724.2,240.6 815.6,238.7 907.1,239.9 998.5,251.5 1090.0,243.4" /><circle cx="84.0" cy="261.9" r="4.2" fill="#0d9488" stroke="#fff" stroke-width="1.5" data-tip="Sul · Jan/2025 · Exportação: US$ 4.068.718.160" /><circle cx="175.5" cy="258.8" r="4.2" fill="#0d9488" stroke="#fff" stroke-width="1.5" data-tip="Sul · Fev/2025 · Exportação: US$ 4.249.814.803" /><circle cx="266.9" cy="251.9" r="4.2" fill="#0d9488" stroke="#fff" stroke-width="1.5" data-tip="Sul · Mar/2025 · Exportação: US$ 4.653.761.563" /><circle cx="358.4" cy="253.5" r="4.2" fill="#0d9488" stroke="#fff" stroke-width="1.5" data-tip="Sul · Abr/2025 · Exportação: US$ 4.556.468.515" /><circle cx="449.8" cy="256.4" r="4.2" fill="#0d9488" stroke="#fff" stroke-width="1.5" data-tip="Sul · Mai/2025 · Exportação: US$ 4.390.883.709" /><circle cx="541.3" cy="252.9" r="4.2" fill="#0d9488" stroke="#fff" stroke-width="1.5" data-tip="Sul · Jun/2025 · Exportação: US$ 4.595.077.879" /><circle cx="632.7" cy="246.4" r="4.2" fill="#0d9488" stroke="#fff" stroke-width="1.5" data-tip="Sul · Jul/2025 · Exportação: US$ 4.968.437.355" /><circle cx="724.2" cy="240.6" r="4.2" fill="#0d9488" stroke="#fff" stroke-width="1.5" data-tip="Sul · Ago/2025 · Exportação: US$ 5.309.203.604" /><circle cx="815.6" cy="238.7" r="4.2" fill="#0d9488" stroke="#fff" stroke-width="1.5" data-tip="Sul · Set/2025 · Exportação: US$ 5.418.996.008" /><circle cx="907.1" cy="239.9" r="4.2" fill="#0d9488" stroke="#fff" stroke-width="1.5" data-tip="Sul · Out/2025 · Exportação: US$ 5.350.790.388" /><circle cx="998.5" cy="251.5" r="4.2" fill="#0d9488" stroke="#fff" stroke-width="1.5" data-tip="Sul · Nov/2025 · Exportação: US$ 4.672.965.611" /><circle cx="1090.0" cy="243.4" r="4.2" fill="#0d9488" stroke="#fff" stroke-width="1.5" data-tip="Sul · Dez/2025 · Exportação: US$ 5.144.878.385" /><polyline fill="none" stroke="#f59e0b" stroke-width="2.8" points="84.0,280.1 175.5,271.7 266.9,238.7 358.4,244.8 449.8,242.4 541.3,242.0 632.7,240.5 724.2,255.6 815.6,256.7 907.1,252.7 998.5,263.4 1090.0,252.9" /><circle cx="84.0" cy="280.1" r="4.2" fill="#f59e0b" stroke="#fff" stroke-width="1.5" data-tip="Centro-Oeste · Jan/2025 · Exportação: US$ 3.013.827.159" /><circle cx="175.5" cy="271.7" r="4.2" fill="#f59e0b" stroke="#fff" stroke-width="1.5" data-tip="Centro-Oeste · Fev/2025 · Exportação: US$ 3.502.083.497" /><circle cx="266.9" cy="238.7" r="4.2" fill="#f59e0b" stroke="#fff" stroke-width="1.5" data-tip="Centro-Oeste · Mar/2025 · Exportação: US$ 5.416.809.141" /><circle cx="358.4" cy="244.8" r="4.2" fill="#f59e0b" stroke="#fff" stroke-width="1.5" data-tip="Centro-Oeste · Abr/2025 · Exportação: US$ 5.063.133.922" /><circle cx="449.8" cy="242.4" r="4.2" fill="#f59e0b" stroke="#fff" stroke-width="1.5" data-tip="Centro-Oeste · Mai/2025 · Exportação: US$ 5.203.569.370" /><circle cx="541.3" cy="242.0" r="4.2" fill="#f59e0b" stroke="#fff" stroke-width="1.5" data-tip="Centro-Oeste · Jun/2025 · Exportação: US$ 5.227.264.738" /><circle cx="632.7" cy="240.5" r="4.2" fill="#f59e0b" stroke="#fff" stroke-width="1.5" data-tip="Centro-Oeste · Jul/2025 · Exportação: US$ 5.312.671.662" /><circle cx="724.2" cy="255.6" r="4.2" fill="#f59e0b" stroke="#fff" stroke-width="1.5" data-tip="Centro-Oeste · Ago/2025 · Exportação: US$ 4.435.710.738" /><circle cx="815.6" cy="256.7" r="4.2" fill="#f59e0b" stroke="#fff" stroke-width="1.5" data-tip="Centro-Oeste · Set/2025 · Exportação: US$ 4.373.838.313" /><circle cx="907.1" cy="252.7" r="4.2" fill="#f59e0b" stroke="#fff" stroke-width="1.5" data-tip="Centro-Oeste · Out/2025 · Exportação: US$ 4.602.705.227" /><circle cx="998.5" cy="263.4" r="4.2" fill="#f59e0b" stroke="#fff" stroke-width="1.5" data-tip="Centro-Oeste · Nov/2025 · Exportação: US$ 3.983.443.632" /><circle cx="1090.0" cy="252.9" r="4.2" fill="#f59e0b" stroke="#fff" stroke-width="1.5" data-tip="Centro-Oeste · Dez/2025 · Exportação: US$ 4.596.000.123" /><polyline fill="none" stroke="#16a34a" stroke-width="2.8" points="84.0,293.0 175.5,300.5 266.9,286.9 358.4,278.5 449.8,284.6 541.3,290.8 632.7,277.8 724.2,282.8 815.6,283.5 907.1,281.9 998.5,291.7 1090.0,282.6" /><circle cx="84.0" cy="293.0" r="4.2" fill="#16a34a" stroke="#fff" stroke-width="1.5" data-tip="Norte · Jan/2025 · Exportação: US$ 2.262.801.663" /><circle cx="175.5" cy="300.5" r="4.2" fill="#16a34a" stroke="#fff" stroke-width="1.5" data-tip="Norte · Fev/2025 · Exportação: US$ 1.831.889.125" /><circle cx="266.9" cy="286.9" r="4.2" fill="#16a34a" stroke="#fff" stroke-width="1.5" data-tip="Norte · Mar/2025 · Exportação: US$ 2.620.389.258" /><circle cx="358.4" cy="278.5" r="4.2" fill="#16a34a" stroke="#fff" stroke-width="1.5" data-tip="Norte · Abr/2025 · Exportação: US$ 3.106.351.029" /><circle cx="449.8" cy="284.6" r="4.2" fill="#16a34a" stroke="#fff" stroke-width="1.5" data-tip="Norte · Mai/2025 · Exportação: US$ 2.750.285.835" /><circle cx="541.3" cy="290.8" r="4.2" fill="#16a34a" stroke="#fff" stroke-width="1.5" data-tip="Norte · Jun/2025 · Exportação: US$ 2.393.066.832" /><circle cx="632.7" cy="277.8" r="4.2" fill="#16a34a" stroke="#fff" stroke-width="1.5" data-tip="Norte · Jul/2025 · Exportação: US$ 3.145.047.039" /><circle cx="724.2" cy="282.8" r="4.2" fill="#16a34a" stroke="#fff" stroke-width="1.5" data-tip="Norte · Ago/2025 · Exportação: US$ 2.859.454.676" /><circle cx="815.6" cy="283.5" r="4.2" fill="#16a34a" stroke="#fff" stroke-width="1.5" data-tip="Norte · Set/2025 · Exportação: US$ 2.817.496.967" /><circle cx="907.1" cy="281.9" r="4.2" fill="#16a34a" stroke="#fff" stroke-width="1.5" data-tip="Norte · Out/2025 · Exportação: US$ 2.910.450.280" /><circle cx="998.5" cy="291.7" r="4.2" fill="#16a34a" stroke="#fff" stroke-width="1.5" data-tip="Norte · Nov/2025 · Exportação: US$ 2.338.213.225" /><circle cx="1090.0" cy="282.6" r="4.2" fill="#16a34a" stroke="#fff" stroke-width="1.5" data-tip="Norte · Dez/2025 · Exportação: US$ 2.866.998.016" /><polyline fill="none" stroke="#6366f1" stroke-width="2.8" points="84.0,301.9 175.5,299.7 266.9,295.8 358.4,294.4 449.8,294.1 541.3,294.3 632.7,292.8 724.2,298.8 815.6,292.2 907.1,289.2 998.5,296.0 1090.0,300.0" /><circle cx="84.0" cy="301.9" r="4.2" fill="#6366f1" stroke="#fff" stroke-width="1.5" data-tip="Nordeste · Jan/2025 · Exportação: US$ 1.750.200.721" /><circle cx="175.5" cy="299.7" r="4.2" fill="#6366f1" stroke="#fff" stroke-width="1.5" data-tip="Nordeste · Fev/2025 · Exportação: US$ 1.877.010.574" /><circle cx="266.9" cy="295.8" r="4.2" fill="#6366f1" stroke="#fff" stroke-width="1.5" data-tip="Nordeste · Mar/2025 · Exportação: US$ 2.104.525.093" /><circle cx="358.4" cy="294.4" r="4.2" fill="#6366f1" stroke="#fff" stroke-width="1.5" data-tip="Nordeste · Abr/2025 · Exportação: US$ 2.182.270.508" /><circle cx="449.8" cy="294.1" r="4.2" fill="#6366f1" stroke="#fff" stroke-width="1.5" data-tip="Nordeste · Mai/2025 · Exportação: US$ 2.201.808.949" /><circle cx="541.3" cy="294.3" r="4.2" fill="#6366f1" stroke="#fff" stroke-width="1.5" data-tip="Nordeste · Jun/2025 · Exportação: US$ 2.188.521.928" /><circle cx="632.7" cy="292.8" r="4.2" fill="#6366f1" stroke="#fff" stroke-width="1.5" data-tip="Nordeste · Jul/2025 · Exportação: US$ 2.277.001.815" /><circle cx="724.2" cy="298.8" r="4.2" fill="#6366f1" stroke="#fff" stroke-width="1.5" data-tip="Nordeste · Ago/2025 · Exportação: US$ 1.930.023.811" /><circle cx="815.6" cy="292.2" r="4.2" fill="#6366f1" stroke="#fff" stroke-width="1.5" data-tip="Nordeste · Set/2025 · Exportação: US$ 2.309.246.703" /><circle cx="907.1" cy="289.2" r="4.2" fill="#6366f1" stroke="#fff" stroke-width="1.5" data-tip="Nordeste · Out/2025 · Exportação: US$ 2.486.460.465" /><circle cx="998.5" cy="296.0" r="4.2" fill="#6366f1" stroke="#fff" stroke-width="1.5" data-tip="Nordeste · Nov/2025 · Exportação: US$ 2.088.880.145" /><circle cx="1090.0" cy="300.0" r="4.2" fill="#6366f1" stroke="#fff" stroke-width="1.5" data-tip="Nordeste · Dez/2025 · Exportação: US$ 1.856.525.559" /></svg></div>
+    </div>
+    <div class="card">
+      <h2>Consolidado Anual por Macrorregião (Incluindo Não Declarada)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Macrorregião</th><th class="num">Exportação</th><th class="num">% Exp.</th><th class="num">Importação</th><th class="num">% Imp.</th><th class="num">Saldo Comercial</th></tr></thead>
+          <tbody><tr><td><strong>Sudeste</strong></td><td class='num'>US$ 176.706.321.419</td><td class='num'>50,7%</td><td class='num'>US$ 150.816.616.327</td><td class='num'>53,8%</td><td class='num'><span class='badge ok'>+US$ 25.889.705.092</span></td></tr>
+<tr><td><strong>Sul</strong></td><td class='num'>US$ 57.379.995.980</td><td class='num'>16,5%</td><td class='num'>US$ 67.526.867.543</td><td class='num'>24,1%</td><td class='num'><span class='badge neg'>-US$ 10.146.871.563</span></td></tr>
+<tr><td><strong>Centro-Oeste</strong></td><td class='num'>US$ 54.731.057.522</td><td class='num'>15,7%</td><td class='num'>US$ 12.955.389.950</td><td class='num'>4,6%</td><td class='num'><span class='badge ok'>+US$ 41.775.667.572</span></td></tr>
+<tr><td><strong>Norte</strong></td><td class='num'>US$ 31.902.443.945</td><td class='num'>9,2%</td><td class='num'>US$ 21.739.797.566</td><td class='num'>7,8%</td><td class='num'><span class='badge ok'>+US$ 10.162.646.379</span></td></tr>
+<tr><td><strong>Nordeste</strong></td><td class='num'>US$ 25.252.476.271</td><td class='num'>7,3%</td><td class='num'>US$ 27.169.713.462</td><td class='num'>9,7%</td><td class='num'><span class='badge neg'>-US$ 1.917.237.191</span></td></tr>
+<tr><td><strong>Não Declarada</strong></td><td class='num'>US$ 2.306.161.208</td><td class='num'>0,7%</td><td class='num'>US$ 48.827</td><td class='num'>0,0%</td><td class='num'><span class='badge ok'>+US$ 2.306.112.381</span></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    
+  </main>
+  <footer>
+    <div class="container">
+      <strong>Comex Brasil Lakehouse</strong> · Fonte oficial: API Pública ComexStat (MDIC) · Última atualização da base MDIC: <strong>04/12/2026</strong> · Valores monetários em US$ FOB (padrão internacional OMC/MDIC) com formatação brasileira (pt-BR).
+    </div>
+  </footer>
+  
+<div id="tooltip" class="tooltip"></div>
+<script>
+(function() {
+  const tip = document.getElementById('tooltip');
+  document.querySelectorAll('[data-tip]').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.addEventListener('mouseenter', e => {
+      tip.textContent = el.getAttribute('data-tip');
+      tip.style.opacity = '1';
+    });
+    el.addEventListener('mousemove', e => {
+      tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 330) + 'px';
+      tip.style.top = (e.clientY - 38) + 'px';
+    });
+    el.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
+  });
+  document.querySelectorAll('[data-filter-table]').forEach(input => {
+    const tableId = input.getAttribute('data-filter-table');
+    const table = document.getElementById(tableId);
+    if (!table) return;
+    input.addEventListener('input', () => {
+      const q = input.value.toLowerCase();
+      table.querySelectorAll('tbody tr').forEach(tr => {
+        tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
