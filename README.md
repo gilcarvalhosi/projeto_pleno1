@@ -8,10 +8,6 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Security](https://img.shields.io/badge/Security-Zero%20Secrets%20%7C%20Bandit%20%2B%20Ruff-16A34A)
 
-> 👤 **Autor do Projeto:** Gilberto Carvalho  
-> 🏆 **Nome do Projeto:** Projeto1 - Trilha Pleno - Aceleração EmpregaDados  
-> 🔗 **Repositório Público:** https://github.com/gilcarvalhosi/projeto_pleno1
-
 ---
 
 ## 🎯 Visão Geral e Pergunta de Negócio
