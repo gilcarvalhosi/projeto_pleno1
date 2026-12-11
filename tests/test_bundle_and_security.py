@@ -72,7 +72,10 @@ def test_no_hardcoded_secrets_in_tracked_files() -> None:
         if not path.is_file():
             continue
         rel_parts = path.relative_to(REPO_ROOT).parts
-        if any(p in {".git", ".venv", "local", "__pycache__", ".pytest_cache", ".ruff_cache"} for p in rel_parts):
+        if any(
+            p in {".git", ".venv", ".databricks", ".bundle", "local", "__pycache__", ".pytest_cache", ".ruff_cache"}
+            for p in rel_parts
+        ):
             continue
         if path.suffix.lower() not in SCANNED_EXTENSIONS:
             continue
