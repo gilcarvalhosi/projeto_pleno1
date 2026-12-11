@@ -115,3 +115,31 @@ def test_html_reports_exist_and_have_no_external_scripts() -> None:
         assert "Gilberto Carvalho" in html_text
         assert "<script src=\"http" not in html_text.lower(), f"Script externo não permitido em {name}"
 
+
+def test_github_pages_workflow_and_readme_links() -> None:
+    pages_wf = REPO_ROOT / ".github" / "workflows" / "pages.yml"
+    assert pages_wf.exists(), "Workflow do GitHub Pages (.github/workflows/pages.yml) ausente."
+
+    cfg = yaml.safe_load(pages_wf.read_text(encoding="utf-8"))
+    assert cfg["permissions"] == {"contents": "read", "pages": "write", "id-token": "write"}
+
+    steps = cfg["jobs"]["deploy"]["steps"]
+    upload_steps = [s for s in steps if str(s.get("uses", "")).startswith("actions/upload-pages-artifact")]
+    assert upload_steps and upload_steps[0]["with"]["path"] == "./reports"
+    assert (REPO_ROOT / "reports" / ".nojekyll").exists()
+
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    base_url = "https://gilcarvalhosi.github.io/projeto_pleno1/"
+    assert base_url in readme
+    for report_name in (
+        "01_balanca_comercial_mensal.html",
+        "02_ranking_estados_uf.html",
+        "03_pauta_exportadora_importadora.html",
+        "04_valor_agregado_setorial.html",
+        "05_sazonalidade_macroregioes.html",
+        "06_qualidade_governanca_reconciliacao.html",
+    ):
+        assert f"{base_url}{report_name}" in readme, f"Link GitHub Pages ausente no README: {report_name}"
+        assert (REPO_ROOT / "reports" / report_name).exists()
+
+

@@ -1,0 +1,44 @@
+name: Deploy · GitHub Pages (Relatórios HTML)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "reports/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+# Permissões mínimas oficiais recomendadas pelo GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Garante apenas um deploy ativo por vez sem cancelar o deploy em andamento
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Publicar relatórios HTML no GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Empacotar pasta reports/ como artefato estático
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./reports
+
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

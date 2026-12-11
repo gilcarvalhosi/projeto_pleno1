@@ -1,6 +1,7 @@
 # 🇧🇷🚢 Comex Brasil Lakehouse — Inteligência da Balança Comercial Brasileira
 
 [![CI · Qualidade, Bundle & Cibersegurança](https://github.com/gilcarvalhosi/projeto_pleno1/actions/workflows/ci.yml/badge.svg)](https://github.com/gilcarvalhosi/projeto_pleno1/actions/workflows/ci.yml)
+[![Deploy · GitHub Pages](https://github.com/gilcarvalhosi/projeto_pleno1/actions/workflows/pages.yml/badge.svg)](https://gilcarvalhosi.github.io/projeto_pleno1/)
 ![Databricks](https://img.shields.io/badge/Databricks-Free%20Edition%20%7C%20Serverless-FF3621?logo=databricks&logoColor=white)
 ![Delta Lake](https://img.shields.io/badge/Delta%20Lake-ACID%20%2B%20CDF-00ADD8?logo=delta&logoColor=white)
 ![Unity Catalog](https://img.shields.io/badge/Unity%20Catalog-Governan%C3%A7a-1B3139)
@@ -19,22 +20,22 @@ O **Comex Brasil Lakehouse** é um pipeline ponta a ponta de Engenharia de Dados
 
 ---
 
-## 📊 Relatórios Executivos Interativos (`reports/`)
+## 📊 Relatórios Executivos Interativos (GitHub Pages)
 
-Todos os relatórios são **100% autossuficientes (offline, sem scripts externos/CDN)**, com gráficos interativos, tabelas filtráveis e **datas (`dd/MM/yyyy`) e valores no padrão brasileiro (`pt-BR`)**:
+Todos os relatórios são publicados automaticamente no **GitHub Pages** via [`.github/workflows/pages.yml`](.github/workflows/pages.yml), são **100% autossuficientes (sem scripts externos/CDN)**, com gráficos interativos, tabelas filtráveis e **datas (`dd/MM/yyyy`) e valores no padrão brasileiro (`pt-BR`)**:
 
-- 🏠 **[Portal Central de Relatórios (`reports/index.html`)](reports/index.html)** — Acesso unificado com KPIs consolidados de 2025.
+- 🏠 **[Portal Central de Relatórios (GitHub Pages)](https://gilcarvalhosi.github.io/projeto_pleno1/)** — Acesso unificado com KPIs consolidados de 2025.
 
-| # | Relatório HTML (Acesso Direto) | Tabela Gold Origem | Pergunta de Negócio Respondida |
+| # | Relatório HTML (Acesso Direto no GitHub Pages) | Tabela Gold Origem | Pergunta de Negócio Respondida |
 |---|---|---|---|
-| 1 | 📈 **[01 · Balança Comercial Mensal](reports/01_balanca_comercial_mensal.html)** | `gold.balanca_comercial_mensal` | Como evoluíram mês a mês as exportações, importações, o superávit e o índice de cobertura? |
-| 2 | 🗺️ **[02 · Ranking por Estado (UF)](reports/02_ranking_estados_uf.html)** | `gold.desempenho_por_uf` | Quais estados brasileiros concentram os maiores superávits e déficits comerciais? |
-| 3 | 📦 **[03 · Pauta por Capítulo NCM](reports/03_pauta_exportadora_importadora.html)** | `gold.pauta_por_capitulo_ncm` | Quais cadeias produtivas (capítulos NCM) dominam as exportações e importações? |
-| 4 | ⚙️ **[04 · Valor Agregado Setorial (`US$/kg`)](reports/04_valor_agregado_setorial.html)** | `gold.valor_agregado_setorial` | Qual o contraste de densidade econômica (`US$/kg`) entre commodities e alta tecnologia? |
-| 5 | 🌾 **[05 · Sazonalidade por Macrorregião](reports/05_sazonalidade_macroregioes.html)** | `gold.balanca_por_regiao_mes` | Como a sazonalidade de safras e polos industriais afeta cada Macrorregião do Brasil? |
-| 6 | 🛡️ **[06 · Governança, Reconciliação & DQ](reports/06_qualidade_governanca_reconciliacao.html)** | `gold.resumo_qualidade_e_escopo` | Os números batem 100% da API à Gold? Quais anomalias reais existem nos dados de 2025? |
+| 1 | 📈 **[01 · Balança Comercial Mensal](https://gilcarvalhosi.github.io/projeto_pleno1/01_balanca_comercial_mensal.html)** | `gold.balanca_comercial_mensal` | Como evoluíram mês a mês as exportações, importações, o superávit e o índice de cobertura? |
+| 2 | 🗺️ **[02 · Ranking por Estado (UF)](https://gilcarvalhosi.github.io/projeto_pleno1/02_ranking_estados_uf.html)** | `gold.desempenho_por_uf` | Quais estados brasileiros concentram os maiores superávits e déficits comerciais? |
+| 3 | 📦 **[03 · Pauta por Capítulo NCM](https://gilcarvalhosi.github.io/projeto_pleno1/03_pauta_exportadora_importadora.html)** | `gold.pauta_por_capitulo_ncm` | Quais cadeias produtivas (capítulos NCM) dominam as exportações e importações? |
+| 4 | ⚙️ **[04 · Valor Agregado Setorial (`US$/kg`)](https://gilcarvalhosi.github.io/projeto_pleno1/04_valor_agregado_setorial.html)** | `gold.valor_agregado_setorial` | Qual o contraste de densidade econômica (`US$/kg`) entre commodities e alta tecnologia? |
+| 5 | 🌾 **[05 · Sazonalidade por Macrorregião](https://gilcarvalhosi.github.io/projeto_pleno1/05_sazonalidade_macroregioes.html)** | `gold.balanca_por_regiao_mes` | Como a sazonalidade de safras e polos industriais afeta cada Macrorregião do Brasil? |
+| 6 | 🛡️ **[06 · Governança, Reconciliação & DQ](https://gilcarvalhosi.github.io/projeto_pleno1/06_qualidade_governanca_reconciliacao.html)** | `gold.resumo_qualidade_e_escopo` | Os números batem 100% da API à Gold? Quais anomalias reais existem nos dados de 2025? |
 
-> 💡 **Dica:** após clonar o repositório, basta abrir [reports/index.html](reports/index.html) com duplo clique no navegador (funciona 100% offline!).
+> 💡 **Uso offline:** os mesmos arquivos HTML ficam versionados em `reports/` e podem ser abertos localmente com duplo clique após clonar o repositório.
 
 ---
 
@@ -141,7 +142,8 @@ flowchart LR
 projeto_pleno1/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                       # 🤖 CI/CD: Ruff, Bandit (SAST), Pytest, validação YAML e anti-secrets
+│       ├── ci.yml                       # 🤖 CI/CD: Ruff, Bandit (SAST), Pytest, validação YAML e anti-secrets
+│       └── pages.yml                    # 🌐 Deploy automático dos relatórios HTML no GitHub Pages
 ├── .vscode/
 │   └── extensions.json                  # 🧩 Extensões recomendadas (Databricks, Python, Ruff, YAML)
 ├── notebooks/
