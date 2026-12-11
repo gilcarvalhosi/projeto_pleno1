@@ -1,0 +1,60 @@
+name: CI · Qualidade, Bundle & Cibersegurança
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [main, dev]
+
+# Princípio do menor privilégio: permissão estritamente de leitura no repositório
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-security:
+    name: Lint, Testes, Bundle YAML e SAST
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Instalar dependências de desenvolvimento e segurança
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Verificar sintaxe Python dos notebooks Databricks e src
+        run: |
+          python -m py_compile notebooks/*.py src/comex_brasil/*.py
+
+      - name: Executar Lint e regras de segurança (Ruff)
+        run: |
+          ruff check src tests notebooks
+
+      - name: Executar SAST de Cibersegurança (Bandit)
+        run: |
+          bandit -r src notebooks -ll
+
+      - name: Garantir que a pasta local/ nunca seja versionada
+        run: |
+          if git ls-files | grep -E '^local/'; then
+            echo "ERRO: arquivos da pasta local/ foram versionados no Git!"
+            exit 1
+          fi
+          echo "OK: nenhum arquivo da pasta local/ está rastreado no Git."
+
+      - name: Executar suíte de testes unitários, validação do databricks.yml e scanner anti-secrets (Pytest)
+        run: |
+          pytest

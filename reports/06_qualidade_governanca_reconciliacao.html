@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>06 · Governança, Reconciliação e Data Quality · Comex Brasil Lakehouse</title>
+  <style>
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --primary: #0f4c81;
+  --export: #0d9488;
+  --import: #dc2626;
+  --surplus: #16a34a;
+  --accent: #f59e0b;
+  --purple: #6366f1;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+header.hero {
+  background: linear-gradient(135deg, #0b2545 0%, #0f4c81 60%, #136f63 100%);
+  color: #fff;
+  padding: 28px 24px 22px;
+}
+.container { max-width: 1220px; margin: 0 auto; padding: 0 20px; }
+.eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; font-weight: 600; }
+header.hero h1 { margin: 6px 0 8px; font-size: 28px; line-height: 1.2; }
+header.hero p.subtitle { margin: 0; opacity: 0.92; max-width: 860px; font-size: 15px; }
+nav.topnav {
+  background: #0b2545;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+nav.topnav .container { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px; }
+nav.topnav a {
+  color: #dbeafe;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  transition: background 0.15s;
+}
+nav.topnav a:hover { background: rgba(255,255,255,0.14); }
+nav.topnav a.active { background: #14b8a6; color: #06282a; }
+main { padding: 26px 0 48px; }
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.kpi .label { font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
+.kpi .value { font-size: 24px; font-weight: 800; margin-top: 6px; color: var(--ink); }
+.kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.kpi.export { border-top: 4px solid var(--export); }
+.kpi.import { border-top: 4px solid var(--import); }
+.kpi.surplus { border-top: 4px solid var(--surplus); }
+.kpi.primary { border-top: 4px solid var(--primary); }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.card h2 { margin: 0 0 6px; font-size: 18px; color: var(--primary); }
+.card p.desc { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; }
+.chart-wrap { width: 100%; overflow-x: auto; position: relative; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 10px 0 6px; font-size: 13px; color: var(--muted); }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+th { background: #f8fafc; font-weight: 700; color: var(--primary); position: sticky; top: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:hover td { background: #f8fafc; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.badge.ok { background: #dcfce7; color: #166534; }
+.badge.warn { background: #fef3c7; color: #92400e; }
+.badge.neg { background: #fee2e2; color: #991b1b; }
+.badge.info { background: #e0f2fe; color: #075985; }
+.insight {
+  background: #eff6ff;
+  border-left: 4px solid var(--primary);
+  padding: 14px 16px;
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  margin-top: 12px;
+}
+.search-box {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  width: 100%;
+  max-width: 340px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.tooltip {
+  position: fixed;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.94);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  opacity: 0;
+  transition: opacity 0.1s;
+  z-index: 99;
+  max-width: 320px;
+}
+footer {
+  border-top: 1px solid var(--border);
+  padding: 20px 0 36px;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+}
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 18px;
+}
+.portal-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.portal-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  border-color: var(--primary);
+}
+.portal-card h3 { margin: 8px 0 6px; color: var(--primary); font-size: 17px; }
+.portal-card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">Projeto1 · Trilha Pleno · Aceleração EmpregaDados · Autor: Gilberto Carvalho</div>
+      <h1>06 · Governança, Reconciliação e Data Quality</h1>
+      <p class="subtitle">Os números fecham da API até a Gold? Quais anomalias reais existem nos dados de 2025 e qual decisão foi tomada para cada uma?</p>
+    </div>
+  </header>
+  <nav class="topnav">
+    <div class="container"><a href="index.html" class="">Portal</a>
+<a href="01_balanca_comercial_mensal.html" class="">01 · Balança Mensal</a>
+<a href="02_ranking_estados_uf.html" class="">02 · Estados (UF)</a>
+<a href="03_pauta_exportadora_importadora.html" class="">03 · Pauta NCM</a>
+<a href="04_valor_agregado_setorial.html" class="">04 · Valor Agregado</a>
+<a href="05_sazonalidade_macroregioes.html" class="">05 · Macrorregiões</a>
+<a href="06_qualidade_governanca_reconciliacao.html" class="active">06 · Governança &amp; DQ</a></div>
+  </nav>
+  <main class="container">
+    
+    <div class="kpi-grid">
+      <div class="kpi surplus"><div class="label">Reconciliação Ponta a Ponta</div><div class="value">100,00% (39.050)</div><div class="sub">API = Landing = Bronze = Silver = 6 Golds</div></div>
+      <div class="kpi primary"><div class="label">Idempotência (2º MERGE)</div><div class="value">0 linhas</div><div class="sub">Guarda de versão: s.atualizado_em &gt; t.atualizado_em</div></div>
+      <div class="kpi export"><div class="label">Regras Bloqueantes (DQ01–DQ04)</div><div class="value">0 violações</div><div class="sub">Chaves nulas, duplicatas, negativos e datas futuras</div></div>
+      <div class="kpi"><div class="label">Flags Informativas (DQ05–DQ07)</div><div class="value">1.002 marcas</div><div class="sub">Dados oficiais preservados com transparência</div></div>
+    </div>
+    <div class="card">
+      <h2>Quadro de Reconciliação entre Camadas (Prova de Igualdade SQL)</h2>
+      <p class="desc">Conferência exata executada automaticamente pelos notebooks <code>01_bronze_ingestao</code>, <code>02_silver_operacoes</code> e <code>03_gold_analitico</code>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Camada / Tabela</th><th class="num">Registros Export</th><th class="num">Registros Import</th><th class="num">Total Registros</th><th class="num">Corrente FOB (US$)</th><th class="num">Status</th></tr></thead>
+          <tbody>
+            <tr><td><strong>API ComexStat (Controle Capítulo)</strong></td><td class="num">18.724</td><td class="num">20.326</td><td class="num">39.050</td><td class="num">US$ 628.486.890.020</td><td class="num"><span class="badge ok">BATE = TRUE</span></td></tr>
+            <tr><td><strong>Landing Volume (24 JSONs Hive)</strong></td><td class="num">18.724</td><td class="num">20.326</td><td class="num">39.050</td><td class="num">US$ 628.486.890.020</td><td class="num"><span class="badge ok">BATE = TRUE</span></td></tr>
+            <tr><td><strong>Bronze (export_raw + import_raw)</strong></td><td class="num">18.724</td><td class="num">20.326</td><td class="num">39.050</td><td class="num">US$ 628.486.890.020</td><td class="num"><span class="badge ok">BATE = TRUE</span></td></tr>
+            <tr><td><strong>Silver (operacoes_comex)</strong></td><td class="num">18.724</td><td class="num">20.326</td><td class="num">39.050</td><td class="num">US$ 628.486.890.020</td><td class="num"><span class="badge ok">BATE = TRUE</span></td></tr>
+            <tr><td><strong>Gold (todas as 6 tabelas SQL)</strong></td><td class="num">18.724</td><td class="num">20.326</td><td class="num">39.050</td><td class="num">US$ 628.486.890.020</td><td class="num"><span class="badge ok">BATE = TRUE</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="insight"><strong>Transparência Técnica (NCM não mapeado na origem):</strong> A consulta detalhada por UF + Capítulo bate 100,0000% com a consulta de controle por Capítulo em todos os 24 meses. Em relação ao total macro sem abertura por capítulo (<code>details=[]</code>), existem <strong>US$ 6.155</strong> em exportações (0,0000018%) e <strong>US$ 150</strong> em importações (0,00000005%) referentes a lançamentos sem capítulo NCM atribuído no banco oficial do MDIC.</div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>Incidência das 7 Regras de Data Quality (2025)</h2>
+        <p class="desc">Origem: tabela de auditoria <code>comex_brasil.silver.dq_audit</code>.</p>
+        <div class="chart-wrap"><svg viewBox="0 0 560 238" width="100%"><text x="177" y="30" text-anchor="end" font-size="12" fill="#1e293b">DQ01_CHAVE_NULA</text><rect x="185" y="17" width="2.0" height="18" rx="4" fill="#f59e0b" data-tip="DQ01_CHAVE_NULA (BLOQUEANTE) · Violações: 0 · Ação: FALHAR_JOB" /><text x="191.0" y="30" font-size="11.5" font-weight="700" fill="#334155">0</text><text x="177" y="60" text-anchor="end" font-size="12" fill="#1e293b">DQ02_CHAVE_DUPLICADA</text><rect x="185" y="47" width="2.0" height="18" rx="4" fill="#f59e0b" data-tip="DQ02_CHAVE_DUPLICADA (BLOQUEANTE) · Violações: 0 · Ação: FALHAR_JOB" /><text x="191.0" y="60" font-size="11.5" font-weight="700" fill="#334155">0</text><text x="177" y="90" text-anchor="end" font-size="12" fill="#1e293b">DQ03_VALOR_NEGATIVO</text><rect x="185" y="77" width="2.0" height="18" rx="4" fill="#f59e0b" data-tip="DQ03_VALOR_NEGATIVO (BLOQUEANTE) · Violações: 0 · Ação: FALHAR_JOB" /><text x="191.0" y="90" font-size="11.5" font-weight="700" fill="#334155">0</text><text x="177" y="120" text-anchor="end" font-size="12" fill="#1e293b">DQ04_COMPETENCIA_INVALIDA</text><rect x="185" y="107" width="2.0" height="18" rx="4" fill="#f59e0b" data-tip="DQ04_COMPETENCIA_INVALIDA (BLOQUEANTE) · Violações: 0 · Ação: FALHAR_JOB" /><text x="191.0" y="120" font-size="11.5" font-weight="700" fill="#334155">0</text><text x="177" y="150" text-anchor="end" font-size="12" fill="#1e293b">DQ05_PESO_ZERADO_COM_FOB</text><rect x="185" y="137" width="167.4" height="18" rx="4" fill="#f59e0b" data-tip="DQ05_PESO_ZERADO_COM_FOB (INFORMATIVA) · Violações: 368 · Ação: MANTER_COM_FLAG_DQ_PESO_ZERADO" /><text x="358.4" y="150" font-size="11.5" font-weight="700" fill="#334155">368</text><text x="177" y="180" text-anchor="end" font-size="12" fill="#1e293b">DQ06_FOB_ZERADO</text><rect x="185" y="167" width="11.4" height="18" rx="4" fill="#f59e0b" data-tip="DQ06_FOB_ZERADO (INFORMATIVA) · Violações: 25 · Ação: MANTER_COM_FLAG_DQ_FOB_ZERADO" /><text x="202.4" y="180" font-size="11.5" font-weight="700" fill="#334155">25</text><text x="177" y="210" text-anchor="end" font-size="12" fill="#1e293b">DQ07_UF_NAO_DECLARADA</text><rect x="185" y="197" width="277.0" height="18" rx="4" fill="#f59e0b" data-tip="DQ07_UF_NAO_DECLARADA (INFORMATIVA) · Violações: 609 · Ação: MANTER_COM_FLAG_UF_DECLARADA_FALSE" /><text x="468.0" y="210" font-size="11.5" font-weight="700" fill="#334155">609</text></svg></div>
+      </div>
+      <div class="card">
+        <h2>Decisões Escritas de Escopo e Data Quality</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Regra</th><th>Severidade</th><th class="num">Violações</th><th>Decisão</th><th>Status</th></tr></thead>
+            <tbody><tr><td><strong>DQ01_CHAVE_NULA</strong></td><td><span class='badge neg'>BLOQUEANTE</span></td><td class='num'>0</td><td><code>FALHAR_JOB</code></td><td><span class='badge ok'>APROVADO</span></td></tr>
+<tr><td><strong>DQ02_CHAVE_DUPLICADA</strong></td><td><span class='badge neg'>BLOQUEANTE</span></td><td class='num'>0</td><td><code>FALHAR_JOB</code></td><td><span class='badge ok'>APROVADO</span></td></tr>
+<tr><td><strong>DQ03_VALOR_NEGATIVO</strong></td><td><span class='badge neg'>BLOQUEANTE</span></td><td class='num'>0</td><td><code>FALHAR_JOB</code></td><td><span class='badge ok'>APROVADO</span></td></tr>
+<tr><td><strong>DQ04_COMPETENCIA_INVALIDA</strong></td><td><span class='badge neg'>BLOQUEANTE</span></td><td class='num'>0</td><td><code>FALHAR_JOB</code></td><td><span class='badge ok'>APROVADO</span></td></tr>
+<tr><td><strong>DQ05_PESO_ZERADO_COM_FOB</strong></td><td><span class='badge warn'>INFORMATIVA</span></td><td class='num'>368</td><td><code>MANTER_COM_FLAG_DQ_PESO_ZERADO</code></td><td><span class='badge ok'>APROVADO</span></td></tr>
+<tr><td><strong>DQ06_FOB_ZERADO</strong></td><td><span class='badge warn'>INFORMATIVA</span></td><td class='num'>25</td><td><code>MANTER_COM_FLAG_DQ_FOB_ZERADO</code></td><td><span class='badge ok'>APROVADO</span></td></tr>
+<tr><td><strong>DQ07_UF_NAO_DECLARADA</strong></td><td><span class='badge warn'>INFORMATIVA</span></td><td class='num'>609</td><td><code>MANTER_COM_FLAG_UF_DECLARADA_FALSE</code></td><td><span class='badge ok'>APROVADO</span></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+  <footer>
+    <div class="container">
+      <strong>Comex Brasil Lakehouse</strong> · Fonte oficial: API Pública ComexStat (MDIC) · Última atualização da base MDIC: <strong>04/12/2026</strong> · Valores monetários em US$ FOB (padrão internacional OMC/MDIC) com formatação brasileira (pt-BR).
+    </div>
+  </footer>
+  
+<div id="tooltip" class="tooltip"></div>
+<script>
+(function() {
+  const tip = document.getElementById('tooltip');
+  document.querySelectorAll('[data-tip]').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.addEventListener('mouseenter', e => {
+      tip.textContent = el.getAttribute('data-tip');
+      tip.style.opacity = '1';
+    });
+    el.addEventListener('mousemove', e => {
+      tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 330) + 'px';
+      tip.style.top = (e.clientY - 38) + 'px';
+    });
+    el.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
+  });
+  document.querySelectorAll('[data-filter-table]').forEach(input => {
+    const tableId = input.getAttribute('data-filter-table');
+    const table = document.getElementById(tableId);
+    if (!table) return;
+    input.addEventListener('input', () => {
+      const q = input.value.toLowerCase();
+      table.querySelectorAll('tbody tr').forEach(tr => {
+        tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

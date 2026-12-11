@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>02 · Ranking por Estado (UF) e Saldo Regional · Comex Brasil Lakehouse</title>
+  <style>
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --primary: #0f4c81;
+  --export: #0d9488;
+  --import: #dc2626;
+  --surplus: #16a34a;
+  --accent: #f59e0b;
+  --purple: #6366f1;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+header.hero {
+  background: linear-gradient(135deg, #0b2545 0%, #0f4c81 60%, #136f63 100%);
+  color: #fff;
+  padding: 28px 24px 22px;
+}
+.container { max-width: 1220px; margin: 0 auto; padding: 0 20px; }
+.eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; font-weight: 600; }
+header.hero h1 { margin: 6px 0 8px; font-size: 28px; line-height: 1.2; }
+header.hero p.subtitle { margin: 0; opacity: 0.92; max-width: 860px; font-size: 15px; }
+nav.topnav {
+  background: #0b2545;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+nav.topnav .container { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px; }
+nav.topnav a {
+  color: #dbeafe;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  transition: background 0.15s;
+}
+nav.topnav a:hover { background: rgba(255,255,255,0.14); }
+nav.topnav a.active { background: #14b8a6; color: #06282a; }
+main { padding: 26px 0 48px; }
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.kpi .label { font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
+.kpi .value { font-size: 24px; font-weight: 800; margin-top: 6px; color: var(--ink); }
+.kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.kpi.export { border-top: 4px solid var(--export); }
+.kpi.import { border-top: 4px solid var(--import); }
+.kpi.surplus { border-top: 4px solid var(--surplus); }
+.kpi.primary { border-top: 4px solid var(--primary); }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.card h2 { margin: 0 0 6px; font-size: 18px; color: var(--primary); }
+.card p.desc { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; }
+.chart-wrap { width: 100%; overflow-x: auto; position: relative; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 10px 0 6px; font-size: 13px; color: var(--muted); }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+th { background: #f8fafc; font-weight: 700; color: var(--primary); position: sticky; top: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:hover td { background: #f8fafc; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.badge.ok { background: #dcfce7; color: #166534; }
+.badge.warn { background: #fef3c7; color: #92400e; }
+.badge.neg { background: #fee2e2; color: #991b1b; }
+.badge.info { background: #e0f2fe; color: #075985; }
+.insight {
+  background: #eff6ff;
+  border-left: 4px solid var(--primary);
+  padding: 14px 16px;
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  margin-top: 12px;
+}
+.search-box {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  width: 100%;
+  max-width: 340px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.tooltip {
+  position: fixed;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.94);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  opacity: 0;
+  transition: opacity 0.1s;
+  z-index: 99;
+  max-width: 320px;
+}
+footer {
+  border-top: 1px solid var(--border);
+  padding: 20px 0 36px;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+}
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 18px;
+}
+.portal-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.portal-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  border-color: var(--primary);
+}
+.portal-card h3 { margin: 8px 0 6px; color: var(--primary); font-size: 17px; }
+.portal-card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">Projeto1 · Trilha Pleno · Aceleração EmpregaDados · Autor: Gilberto Carvalho</div>
+      <h1>02 · Ranking por Estado (UF) e Saldo Regional</h1>
+      <p class="subtitle">Quais estados brasileiros lideram as exportações, importações e a geração de superávit comercial em 2025?</p>
+    </div>
+  </header>
+  <nav class="topnav">
+    <div class="container"><a href="index.html" class="">Portal</a>
+<a href="01_balanca_comercial_mensal.html" class="">01 · Balança Mensal</a>
+<a href="02_ranking_estados_uf.html" class="active">02 · Estados (UF)</a>
+<a href="03_pauta_exportadora_importadora.html" class="">03 · Pauta NCM</a>
+<a href="04_valor_agregado_setorial.html" class="">04 · Valor Agregado</a>
+<a href="05_sazonalidade_macroregioes.html" class="">05 · Macrorregiões</a>
+<a href="06_qualidade_governanca_reconciliacao.html" class="">06 · Governança &amp; DQ</a></div>
+  </nav>
+  <main class="container">
+    
+    <div class="kpi-grid">
+      <div class="kpi export"><div class="label">UF Líder em Exportação</div><div class="value">SP · US$ 71,39 bi</div><div class="sub">São Paulo (20,5% do Brasil)</div></div>
+      <div class="kpi surplus"><div class="label">Maior Superávit Estadual</div><div class="value">MT · +US$ 27,57 bi</div><div class="sub">Mato Grosso (Centro-Oeste)</div></div>
+      <div class="kpi import"><div class="label">Maior Déficit Estadual</div><div class="value">SC · -US$ 21,80 bi</div><div class="sub">Santa Catarina (polo industrial/importador)</div></div>
+      <div class="kpi primary"><div class="label">Concentração Top 3 UFs</div><div class="value">47,7%</div><div class="sub">SP, RJ, MG concentram a pauta exportadora</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>Top 12 Estados Exportadores (US$ FOB)</h2>
+        <p class="desc">Origem: <code>gold.desempenho_por_uf</code>.</p>
+        <div class="chart-wrap"><svg viewBox="0 0 560 388" width="100%"><text x="177" y="30" text-anchor="end" font-size="12" fill="#1e293b">SP · São Paulo</text><rect x="185" y="17" width="277.0" height="18" rx="4" fill="#0d9488" data-tip="São Paulo (Sudeste) · Exportação: US$ 71.389.330.982 (20,5% do Brasil)" /><text x="468.0" y="30" font-size="11.5" font-weight="700" fill="#334155">US$ 71,39 bi</text><text x="177" y="60" text-anchor="end" font-size="12" fill="#1e293b">RJ · Rio de Janeiro</text><rect x="185" y="47" width="190.0" height="18" rx="4" fill="#0d9488" data-tip="Rio de Janeiro (Sudeste) · Exportação: US$ 48.975.383.754 (14,1% do Brasil)" /><text x="381.0" y="60" font-size="11.5" font-weight="700" fill="#334155">US$ 48,98 bi</text><text x="177" y="90" text-anchor="end" font-size="12" fill="#1e293b">MG · Minas Gerais</text><rect x="185" y="77" width="177.8" height="18" rx="4" fill="#0d9488" data-tip="Minas Gerais (Sudeste) · Exportação: US$ 45.833.361.919 (13,2% do Brasil)" /><text x="368.8" y="90" font-size="11.5" font-weight="700" fill="#334155">US$ 45,83 bi</text><text x="177" y="120" text-anchor="end" font-size="12" fill="#1e293b">MT · Mato Grosso</text><rect x="185" y="107" width="117.1" height="18" rx="4" fill="#0d9488" data-tip="Mato Grosso (Centro-Oeste) · Exportação: US$ 30.189.594.951 (8,7% do Brasil)" /><text x="308.1" y="120" font-size="11.5" font-weight="700" fill="#334155">US$ 30,19 bi</text><text x="177" y="150" text-anchor="end" font-size="12" fill="#1e293b">PA · Pará</text><rect x="185" y="137" width="94.4" height="18" rx="4" fill="#0d9488" data-tip="Pará (Norte) · Exportação: US$ 24.336.296.285 (7,0% do Brasil)" /><text x="285.4" y="150" font-size="11.5" font-weight="700" fill="#334155">US$ 24,34 bi</text><text x="177" y="180" text-anchor="end" font-size="12" fill="#1e293b">PR · Paraná</text><rect x="185" y="167" width="91.8" height="18" rx="4" fill="#0d9488" data-tip="Paraná (Sul) · Exportação: US$ 23.652.068.266 (6,8% do Brasil)" /><text x="282.8" y="180" font-size="11.5" font-weight="700" fill="#334155">US$ 23,65 bi</text><text x="177" y="210" text-anchor="end" font-size="12" fill="#1e293b">RS · Rio Grande do Sul</text><rect x="185" y="197" width="83.5" height="18" rx="4" fill="#0d9488" data-tip="Rio Grande do Sul (Sul) · Exportação: US$ 21.531.348.844 (6,2% do Brasil)" /><text x="274.5" y="210" font-size="11.5" font-weight="700" fill="#334155">US$ 21,53 bi</text><text x="177" y="240" text-anchor="end" font-size="12" fill="#1e293b">GO · Goiás</text><rect x="185" y="227" width="52.3" height="18" rx="4" fill="#0d9488" data-tip="Goiás (Centro-Oeste) · Exportação: US$ 13.470.304.018 (3,9% do Brasil)" /><text x="243.3" y="240" font-size="11.5" font-weight="700" fill="#334155">US$ 13,47 bi</text><text x="177" y="270" text-anchor="end" font-size="12" fill="#1e293b">SC · Santa Catarina</text><rect x="185" y="257" width="47.3" height="18" rx="4" fill="#0d9488" data-tip="Santa Catarina (Sul) · Exportação: US$ 12.196.578.870 (3,5% do Brasil)" /><text x="238.3" y="270" font-size="11.5" font-weight="700" fill="#334155">US$ 12,20 bi</text><text x="177" y="300" text-anchor="end" font-size="12" fill="#1e293b">BA · Bahia</text><rect x="185" y="287" width="45.1" height="18" rx="4" fill="#0d9488" data-tip="Bahia (Nordeste) · Exportação: US$ 11.629.026.070 (3,3% do Brasil)" /><text x="236.1" y="300" font-size="11.5" font-weight="700" fill="#334155">US$ 11,63 bi</text><text x="177" y="330" text-anchor="end" font-size="12" fill="#1e293b">MS · Mato Grosso do Sul</text><rect x="185" y="317" width="41.7" height="18" rx="4" fill="#0d9488" data-tip="Mato Grosso do Sul (Centro-Oeste) · Exportação: US$ 10.754.378.176 (3,1% do Brasil)" /><text x="232.7" y="330" font-size="11.5" font-weight="700" fill="#334155">US$ 10,75 bi</text><text x="177" y="360" text-anchor="end" font-size="12" fill="#1e293b">ES · Espírito Santo</text><rect x="185" y="347" width="40.8" height="18" rx="4" fill="#0d9488" data-tip="Espírito Santo (Sudeste) · Exportação: US$ 10.508.244.764 (3,0% do Brasil)" /><text x="231.8" y="360" font-size="11.5" font-weight="700" fill="#334155">US$ 10,51 bi</text></svg></div>
+      </div>
+      <div class="card">
+        <h2>Maiores Superávits vs Maiores Déficits (UF)</h2>
+        <p class="desc">6 maiores superávits (verde) e 6 maiores déficits (vermelho) em 2025.</p>
+        <div class="chart-wrap"><svg viewBox="0 0 560 390" width="100%"><line x1="338.0" y1="14" x2="338.0" y2="374" stroke="#94a3b8" stroke-width="1.5" /><text x="132" y="32" text-anchor="end" font-size="12" font-weight="600" fill="#1e293b">MT (Centro-Oeste)</text><rect x="338.0" y="19" width="170.3" height="18" rx="4" fill="#16a34a" data-tip="Mato Grosso · Superávit: +US$ 27.566.720.169" /><text x="514.3" y="32" text-anchor="start" font-size="11" font-weight="700" fill="#16a34a">US$ 27,57 bi</text><text x="132" y="62" text-anchor="end" font-size="12" font-weight="600" fill="#1e293b">MG (Sudeste)</text><rect x="338.0" y="49" width="169.9" height="18" rx="4" fill="#16a34a" data-tip="Minas Gerais · Superávit: +US$ 27.500.382.901" /><text x="513.9" y="62" text-anchor="start" font-size="11" font-weight="700" fill="#16a34a">US$ 27,50 bi</text><text x="132" y="92" text-anchor="end" font-size="12" font-weight="600" fill="#1e293b">PA (Norte)</text><rect x="338.0" y="79" width="133.4" height="18" rx="4" fill="#16a34a" data-tip="Pará · Superávit: +US$ 21.593.554.995" /><text x="477.4" y="92" text-anchor="start" font-size="11" font-weight="700" fill="#16a34a">US$ 21,59 bi</text><text x="132" y="122" text-anchor="end" font-size="12" font-weight="600" fill="#1e293b">RJ (Sudeste)</text><rect x="338.0" y="109" width="103.8" height="18" rx="4" fill="#16a34a" data-tip="Rio de Janeiro · Superávit: +US$ 16.802.057.101" /><text x="447.8" y="122" text-anchor="start" font-size="11" font-weight="700" fill="#16a34a">US$ 16,80 bi</text><text x="132" y="152" text-anchor="end" font-size="12" font-weight="600" fill="#1e293b">RS (Sul)</text><rect x="338.0" y="139" width="50.3" height="18" rx="4" fill="#16a34a" data-tip="Rio Grande do Sul · Superávit: +US$ 8.150.697.568" /><text x="394.3" y="152" text-anchor="start" font-size="11" font-weight="700" fill="#16a34a">US$ 8,15 bi</text><text x="132" y="182" text-anchor="end" font-size="12" font-weight="600" fill="#1e293b">GO (Centro-Oeste)</text><rect x="338.0" y="169" width="50.1" height="18" rx="4" fill="#16a34a" data-tip="Goiás · Superávit: +US$ 8.107.631.099" /><text x="394.1" y="182" text-anchor="start" font-size="11" font-weight="700" fill="#16a34a">US$ 8,11 bi</text><text x="132" y="212" text-anchor="end" font-size="12" font-weight="600" fill="#1e293b">DF (Centro-Oeste)</text><rect x="326.0" y="199" width="12.0" height="18" rx="4" fill="#dc2626" data-tip="Distrito Federal · Déficit: -US$ 1.940.403.755" /><text x="320.0" y="212" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">-US$ 1,94 bi</text><text x="132" y="242" text-anchor="end" font-size="12" font-weight="600" fill="#1e293b">ES (Sudeste)</text><rect x="317.6" y="229" width="20.4" height="18" rx="4" fill="#dc2626" data-tip="Espírito Santo · Déficit: -US$ 3.302.055.392" /><text x="311.6" y="242" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">-US$ 3,30 bi</text><text x="132" y="272" text-anchor="end" font-size="12" font-weight="600" fill="#1e293b">PE (Nordeste)</text><rect x="309.0" y="259" width="29.0" height="18" rx="4" fill="#dc2626" data-tip="Pernambuco · Déficit: -US$ 4.697.074.149" /><text x="303.0" y="272" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">-US$ 4,70 bi</text><text x="132" y="302" text-anchor="end" font-size="12" font-weight="600" fill="#1e293b">SP (Sudeste)</text><rect x="244.7" y="289" width="93.3" height="18" rx="4" fill="#dc2626" data-tip="São Paulo · Déficit: -US$ 15.110.679.518" /><text x="238.7" y="302" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">-US$ 15,11 bi</text><text x="132" y="332" text-anchor="end" font-size="12" font-weight="600" fill="#1e293b">AM (Norte)</text><rect x="244.6" y="319" width="93.4" height="18" rx="4" fill="#dc2626" data-tip="Amazonas · Déficit: -US$ 15.125.046.540" /><text x="238.6" y="332" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">-US$ 15,13 bi</text><text x="132" y="362" text-anchor="end" font-size="12" font-weight="600" fill="#1e293b">SC (Sul)</text><rect x="203.4" y="349" width="134.6" height="18" rx="4" fill="#dc2626" data-tip="Santa Catarina · Déficit: -US$ 21.795.974.256" /><text x="197.4" y="362" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">-US$ 21,80 bi</text></svg></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Desempenho Completo das 27 UFs + Não Declarada</h2>
+      <input class="search-box" type="search" placeholder="Filtrar por estado ou região..." data-filter-table="tbl-uf" />
+      <div class="table-wrap">
+        <table id="tbl-uf">
+          <thead><tr><th>UF</th><th>Região</th><th class="num">Exportação</th><th class="num">% Exp.</th><th class="num">Importação</th><th class="num">% Imp.</th><th class="num">Saldo Comercial</th></tr></thead>
+          <tbody><tr><td><strong>SP</strong> · São Paulo</td><td><span class='badge info'>Sudeste</span></td><td class='num'>US$ 71.389.330.982</td><td class='num'>20,5%</td><td class='num'>US$ 86.500.010.500</td><td class='num'>30,9%</td><td class='num'><span class='badge neg'>-US$ 15.110.679.518</span></td></tr>
+<tr><td><strong>RJ</strong> · Rio de Janeiro</td><td><span class='badge info'>Sudeste</span></td><td class='num'>US$ 48.975.383.754</td><td class='num'>14,1%</td><td class='num'>US$ 32.173.326.653</td><td class='num'>11,5%</td><td class='num'><span class='badge ok'>+US$ 16.802.057.101</span></td></tr>
+<tr><td><strong>MG</strong> · Minas Gerais</td><td><span class='badge info'>Sudeste</span></td><td class='num'>US$ 45.833.361.919</td><td class='num'>13,2%</td><td class='num'>US$ 18.332.979.018</td><td class='num'>6,5%</td><td class='num'><span class='badge ok'>+US$ 27.500.382.901</span></td></tr>
+<tr><td><strong>MT</strong> · Mato Grosso</td><td><span class='badge info'>Centro-Oeste</span></td><td class='num'>US$ 30.189.594.951</td><td class='num'>8,7%</td><td class='num'>US$ 2.622.874.782</td><td class='num'>0,9%</td><td class='num'><span class='badge ok'>+US$ 27.566.720.169</span></td></tr>
+<tr><td><strong>PA</strong> · Pará</td><td><span class='badge info'>Norte</span></td><td class='num'>US$ 24.336.296.285</td><td class='num'>7,0%</td><td class='num'>US$ 2.742.741.290</td><td class='num'>1,0%</td><td class='num'><span class='badge ok'>+US$ 21.593.554.995</span></td></tr>
+<tr><td><strong>PR</strong> · Paraná</td><td><span class='badge info'>Sul</span></td><td class='num'>US$ 23.652.068.266</td><td class='num'>6,8%</td><td class='num'>US$ 20.153.663.141</td><td class='num'>7,2%</td><td class='num'><span class='badge ok'>+US$ 3.498.405.125</span></td></tr>
+<tr><td><strong>RS</strong> · Rio Grande do Sul</td><td><span class='badge info'>Sul</span></td><td class='num'>US$ 21.531.348.844</td><td class='num'>6,2%</td><td class='num'>US$ 13.380.651.276</td><td class='num'>4,8%</td><td class='num'><span class='badge ok'>+US$ 8.150.697.568</span></td></tr>
+<tr><td><strong>GO</strong> · Goiás</td><td><span class='badge info'>Centro-Oeste</span></td><td class='num'>US$ 13.470.304.018</td><td class='num'>3,9%</td><td class='num'>US$ 5.362.672.919</td><td class='num'>1,9%</td><td class='num'><span class='badge ok'>+US$ 8.107.631.099</span></td></tr>
+<tr><td><strong>SC</strong> · Santa Catarina</td><td><span class='badge info'>Sul</span></td><td class='num'>US$ 12.196.578.870</td><td class='num'>3,5%</td><td class='num'>US$ 33.992.553.126</td><td class='num'>12,1%</td><td class='num'><span class='badge neg'>-US$ 21.795.974.256</span></td></tr>
+<tr><td><strong>BA</strong> · Bahia</td><td><span class='badge info'>Nordeste</span></td><td class='num'>US$ 11.629.026.070</td><td class='num'>3,3%</td><td class='num'>US$ 9.311.068.239</td><td class='num'>3,3%</td><td class='num'><span class='badge ok'>+US$ 2.317.957.831</span></td></tr>
+<tr><td><strong>MS</strong> · Mato Grosso do Sul</td><td><span class='badge info'>Centro-Oeste</span></td><td class='num'>US$ 10.754.378.176</td><td class='num'>3,1%</td><td class='num'>US$ 2.712.658.117</td><td class='num'>1,0%</td><td class='num'><span class='badge ok'>+US$ 8.041.720.059</span></td></tr>
+<tr><td><strong>ES</strong> · Espírito Santo</td><td><span class='badge info'>Sudeste</span></td><td class='num'>US$ 10.508.244.764</td><td class='num'>3,0%</td><td class='num'>US$ 13.810.300.156</td><td class='num'>4,9%</td><td class='num'><span class='badge neg'>-US$ 3.302.055.392</span></td></tr>
+<tr><td><strong>MA</strong> · Maranhão</td><td><span class='badge info'>Nordeste</span></td><td class='num'>US$ 5.022.591.342</td><td class='num'>1,4%</td><td class='num'>US$ 4.757.990.490</td><td class='num'>1,7%</td><td class='num'><span class='badge ok'>+US$ 264.600.852</span></td></tr>
+<tr><td><strong>RO</strong> · Rondônia</td><td><span class='badge info'>Norte</span></td><td class='num'>US$ 3.094.638.033</td><td class='num'>0,9%</td><td class='num'>US$ 2.248.118.373</td><td class='num'>0,8%</td><td class='num'><span class='badge ok'>+US$ 846.519.660</span></td></tr>
+<tr><td><strong>TO</strong> · Tocantins</td><td><span class='badge info'>Norte</span></td><td class='num'>US$ 3.048.352.587</td><td class='num'>0,9%</td><td class='num'>US$ 348.079.740</td><td class='num'>0,1%</td><td class='num'><span class='badge ok'>+US$ 2.700.272.847</span></td></tr>
+<tr><td><strong>PE</strong> · Pernambuco</td><td><span class='badge info'>Nordeste</span></td><td class='num'>US$ 2.539.152.249</td><td class='num'>0,7%</td><td class='num'>US$ 7.236.226.398</td><td class='num'>2,6%</td><td class='num'><span class='badge neg'>-US$ 4.697.074.149</span></td></tr>
+<tr><td><strong>ND</strong> · Não Declarada</td><td><span class='badge info'>Não Declarada</span></td><td class='num'>US$ 2.306.161.208</td><td class='num'>0,7%</td><td class='num'>US$ 0</td><td class='num'>0,0%</td><td class='num'><span class='badge ok'>+US$ 2.306.161.208</span></td></tr>
+<tr><td><strong>CE</strong> · Ceará</td><td><span class='badge info'>Nordeste</span></td><td class='num'>US$ 2.284.496.470</td><td class='num'>0,7%</td><td class='num'>US$ 2.628.476.869</td><td class='num'>0,9%</td><td class='num'><span class='badge neg'>-US$ 343.980.399</span></td></tr>
+<tr><td><strong>PI</strong> · Piauí</td><td><span class='badge info'>Nordeste</span></td><td class='num'>US$ 1.201.344.838</td><td class='num'>0,3%</td><td class='num'>US$ 305.680.017</td><td class='num'>0,1%</td><td class='num'><span class='badge ok'>+US$ 895.664.821</span></td></tr>
+<tr><td><strong>RN</strong> · Rio Grande do Norte</td><td><span class='badge info'>Nordeste</span></td><td class='num'>US$ 1.127.759.248</td><td class='num'>0,3%</td><td class='num'>US$ 436.711.979</td><td class='num'>0,2%</td><td class='num'><span class='badge ok'>+US$ 691.047.269</span></td></tr>
+<tr><td><strong>AM</strong> · Amazonas</td><td><span class='badge info'>Norte</span></td><td class='num'>US$ 939.455.245</td><td class='num'>0,3%</td><td class='num'>US$ 16.064.501.785</td><td class='num'>5,7%</td><td class='num'><span class='badge neg'>-US$ 15.125.046.540</span></td></tr>
+<tr><td><strong>AL</strong> · Alagoas</td><td><span class='badge info'>Nordeste</span></td><td class='num'>US$ 823.444.939</td><td class='num'>0,2%</td><td class='num'>US$ 1.119.222.480</td><td class='num'>0,4%</td><td class='num'><span class='badge neg'>-US$ 295.777.541</span></td></tr>
+<tr><td><strong>SE</strong> · Sergipe</td><td><span class='badge info'>Nordeste</span></td><td class='num'>US$ 446.115.933</td><td class='num'>0,1%</td><td class='num'>US$ 382.777.669</td><td class='num'>0,1%</td><td class='num'><span class='badge ok'>+US$ 63.338.264</span></td></tr>
+<tr><td><strong>DF</strong> · Distrito Federal</td><td><span class='badge info'>Centro-Oeste</span></td><td class='num'>US$ 316.780.377</td><td class='num'>0,1%</td><td class='num'>US$ 2.257.184.132</td><td class='num'>0,8%</td><td class='num'><span class='badge neg'>-US$ 1.940.403.755</span></td></tr>
+<tr><td><strong>RR</strong> · Roraima</td><td><span class='badge info'>Norte</span></td><td class='num'>US$ 240.648.813</td><td class='num'>0,1%</td><td class='num'>US$ 45.643.163</td><td class='num'>0,0%</td><td class='num'><span class='badge ok'>+US$ 195.005.650</span></td></tr>
+<tr><td><strong>PB</strong> · Paraíba</td><td><span class='badge info'>Nordeste</span></td><td class='num'>US$ 178.545.182</td><td class='num'>0,1%</td><td class='num'>US$ 991.559.321</td><td class='num'>0,4%</td><td class='num'><span class='badge neg'>-US$ 813.014.139</span></td></tr>
+<tr><td><strong>AP</strong> · Amapá</td><td><span class='badge info'>Norte</span></td><td class='num'>US$ 144.226.723</td><td class='num'>0,0%</td><td class='num'>US$ 285.532.119</td><td class='num'>0,1%</td><td class='num'><span class='badge neg'>-US$ 141.305.396</span></td></tr>
+<tr><td><strong>AC</strong> · Acre</td><td><span class='badge info'>Norte</span></td><td class='num'>US$ 98.826.259</td><td class='num'>0,0%</td><td class='num'>US$ 5.181.096</td><td class='num'>0,0%</td><td class='num'><span class='badge ok'>+US$ 93.645.163</span></td></tr>
+<tr><td><strong>ND</strong> · Exterior</td><td><span class='badge info'>Não Declarada</span></td><td class='num'>US$ 0</td><td class='num'>0,0%</td><td class='num'>US$ 48.827</td><td class='num'>0,0%</td><td class='num'><span class='badge neg'>-US$ 48.827</span></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    
+  </main>
+  <footer>
+    <div class="container">
+      <strong>Comex Brasil Lakehouse</strong> · Fonte oficial: API Pública ComexStat (MDIC) · Última atualização da base MDIC: <strong>04/12/2026</strong> · Valores monetários em US$ FOB (padrão internacional OMC/MDIC) com formatação brasileira (pt-BR).
+    </div>
+  </footer>
+  
+<div id="tooltip" class="tooltip"></div>
+<script>
+(function() {
+  const tip = document.getElementById('tooltip');
+  document.querySelectorAll('[data-tip]').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.addEventListener('mouseenter', e => {
+      tip.textContent = el.getAttribute('data-tip');
+      tip.style.opacity = '1';
+    });
+    el.addEventListener('mousemove', e => {
+      tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 330) + 'px';
+      tip.style.top = (e.clientY - 38) + 'px';
+    });
+    el.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
+  });
+  document.querySelectorAll('[data-filter-table]').forEach(input => {
+    const tableId = input.getAttribute('data-filter-table');
+    const table = document.getElementById(tableId);
+    if (!table) return;
+    input.addEventListener('input', () => {
+      const q = input.value.toLowerCase();
+      table.querySelectorAll('tbody tr').forEach(tr => {
+        tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

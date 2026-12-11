@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "comex-brasil-lakehouse"
+version = "1.0.0"
+description = "Lakehouse Medalhao em Databricks para inteligencia da Balanca Comercial Brasileira (API ComexStat/MDIC)"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Gilberto Carvalho" }]
+dependencies = [
+    "requests>=2.32.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+    "bandit>=1.7.9",
+    "PyYAML>=6.0.1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+exclude = ["local", ".databricks", ".git"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S", "UP"]
+ignore = [
+    "E501",  # linhas longas em queries SQL / comentarios didaticos de notebooks
+    "S101",  # assert e usado intencionalmente em testes e validacoes bloqueantes de DQ
+]
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/*.py" = [
+    "F821",  # spark, dbutils e display sao injetados pelo runtime do Databricks
+    "E402",  # celulas de notebook Databricks com # COMMAND ----------
+    "I001",  # ordem de imports por celula em notebooks Databricks
+]
+"tests/*.py" = ["S101"]
+
+[tool.bandit]
+exclude_dirs = ["tests", "local", ".venv"]
+skips = ["B101"]

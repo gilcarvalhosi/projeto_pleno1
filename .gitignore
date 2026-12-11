@@ -1,0 +1,57 @@
+# ==============================================================================
+# Projeto1 - Trilha Pleno - Aceleração EmpregaDados (Comex Brasil Lakehouse)
+# .gitignore — Proteção de artefatos locais, credenciais e caches
+# ==============================================================================
+
+# Pasta local de rascunhos, specs e dados temporários (NUNCA sobe para o GitHub)
+local/
+/local/
+
+# Credenciais, tokens e variáveis de ambiente (Segurança / Zero Secrets)
+.env
+.env.*
+!.env.example
+.databrickscfg
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+*credentials*.json
+*token*.txt
+
+# Databricks Asset Bundles (estado local do CLI)
+.databricks/
+.bundle/
+
+# Python / Testes / Linters / Ambientes Virtuais
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+
+# IDEs e Sistema Operacional
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs e arquivos temporários
+*.log
+*.tmp
+*.bak
