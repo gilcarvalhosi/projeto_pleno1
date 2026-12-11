@@ -1,0 +1,106 @@
+# ==============================================================================
+# Databricks Asset Bundle — Comex Brasil Lakehouse
+# Autor: Gilberto Carvalho | Projeto1 - Trilha Pleno - Aceleração EmpregaDados
+#
+# Como operar (o host fica apenas no perfil local ~/.databrickscfg, nunca aqui):
+#   databricks bundle validate -p <perfil>
+#   databricks bundle deploy   -p <perfil>
+#   databricks bundle run pipeline_comex_brasil -p <perfil>
+#   databricks bundle run pipeline_comex_brasil -p <perfil> --params ano=2025,extrair=nao
+# ==============================================================================
+
+bundle:
+  name: comex-brasil-lakehouse
+
+sync:
+  include:
+    - notebooks/**
+    - src/**
+  exclude:
+    - local/**
+    - reports/**
+    - tests/**
+    - .github/**
+    - .venv/**
+
+resources:
+  jobs:
+    pipeline_comex_brasil:
+      name: pipeline_comex_brasil
+      description: >
+        Pipeline Medalhão completo (Landing -> Bronze -> Silver -> Gold) para
+        dados oficiais da Balança Comercial Brasileira via API ComexStat (MDIC).
+      max_concurrent_runs: 1
+
+      # Parâmetros no nível do Job (valem para todas as tasks e podem ser sobrescritos na execução)
+      parameters:
+        - name: catalogo
+          default: "comex_brasil"
+        - name: ano
+          default: "2025"
+        - name: extrair
+          default: "sim"
+
+      # Sem cluster declarado: todas as tasks rodam em Serverless (padrão Databricks Free Edition)
+      tasks:
+        - task_key: setup_catalogo
+          description: "Garante catálogo Unity Catalog, schemas medalhão e volumes (idempotente)."
+          notebook_task:
+            notebook_path: ./notebooks/00_setup_catalogo.py
+
+        # As duas cargas Bronze gravam em tabelas e checkpoints isolados -> executam em paralelo
+        - task_key: bronze_export
+          description: "Extrai exportações da API ComexStat (conferidas) e ingere via Auto Loader."
+          depends_on:
+            - task_key: setup_catalogo
+          notebook_task:
+            notebook_path: ./notebooks/01_bronze_ingestao.py
+            base_parameters:
+              fluxo: "export"
+
+        - task_key: bronze_import
+          description: "Extrai importações da API ComexStat (conferidas) e ingere via Auto Loader."
+          depends_on:
+            - task_key: setup_catalogo
+          notebook_task:
+            notebook_path: ./notebooks/01_bronze_ingestao.py
+            base_parameters:
+              fluxo: "import"
+
+        - task_key: silver_export
+          description: "Normaliza, valida Data Quality e executa MERGE idempotente das exportações."
+          depends_on:
+            - task_key: bronze_export
+          notebook_task:
+            notebook_path: ./notebooks/02_silver_operacoes.py
+            base_parameters:
+              fluxo: "export"
+              simular_revisao: "nao"
+
+        # As duas tasks Silver fazem MERGE na mesma tabela Delta (silver.operacoes_comex):
+        # executar sequencialmente evita ConcurrentAppendException no Delta Lake.
+        - task_key: silver_import
+          description: "Normaliza, valida Data Quality e executa MERGE idempotente das importações."
+          depends_on:
+            - task_key: bronze_import
+            - task_key: silver_export
+          notebook_task:
+            notebook_path: ./notebooks/02_silver_operacoes.py
+            base_parameters:
+              fluxo: "import"
+              simular_revisao: "nao"
+
+        - task_key: gold_analitico
+          description: "Recria as 6 tabelas Gold em SQL puro e valida reconciliação exata contra a Silver."
+          depends_on:
+            - task_key: silver_import
+          notebook_task:
+            notebook_path: ./notebooks/03_gold_analitico.py
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+  prod:
+    mode: production
